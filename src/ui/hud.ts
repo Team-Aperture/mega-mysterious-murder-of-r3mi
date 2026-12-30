@@ -89,6 +89,6 @@ export class Hud {
     addEventListener('keydown', onKey, true);
     this.g.ui.append(ov);
     draw();
-    close.focus();
+    close.focus({ preventScroll: true });
   }
 }

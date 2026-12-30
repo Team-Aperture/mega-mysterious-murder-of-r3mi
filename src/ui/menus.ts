@@ -34,7 +34,7 @@ function overlay(g: Game, title: string, build: (panel: HTMLElement, close: () =
   addEventListener('keydown', onKey, true);
   build(panel, close);
   g.ui.append(ov);
-  (panel.querySelector('button, a') as HTMLElement | null)?.focus();
+  (panel.querySelector('button, a') as HTMLElement | null)?.focus({ preventScroll: true });
   return close;
 }
 

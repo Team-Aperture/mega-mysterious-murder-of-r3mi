@@ -85,3 +85,23 @@ export const PLACES = {
   r3mi: { x: rowX(14), z: SEAT.zC },
   ich: { x: rowX(15), z: SEAT.zC },
 } as const;
+
+/**
+ * As built (appended by the set, see cabin.ts). Rows 10 and 18 reach into the ranges given
+ * for the galley and the lavatory above (the cushion of row 10 starts at x = -4.03, the
+ * backrest of row 18 ends at x = 4.31), so the two monuments are narrower than those ranges:
+ * the galley tower stands between `CABIN.galleyX0` and `BUILT.galleyX1`, the lavatory between
+ * `BUILT.lavX0` and the rear wall. Its door is `lavDoorX` wide around `lavDoorX`.
+ */
+export const BUILT = {
+  galleyX1: -4.09,
+  /** Front face of the galley (flush with the overhead bins). */
+  galleyZ: -0.8,
+  lavX0: 4.33,
+  /** Aisle-side wall of the lavatory. */
+  lavZ: -0.34,
+  lavDoorX: 4.575,
+  lavDoorW: 0.42,
+  /** Info screens hang at these x (the first one is the anchor `screen`). */
+  screenX: [rowX(12) + 0.45, rowX(16) + 0.45],
+} as const;

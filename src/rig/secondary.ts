@@ -14,6 +14,7 @@ const C = new THREE.Vector3();
 const Q = new THREE.Quaternion();
 const QP = new THREE.Quaternion();
 const M = new THREE.Matrix4();
+const AX = new THREE.Vector3();
 
 export interface SpringBoneOpts {
   /** Hz: how fast it swings back. */
@@ -91,9 +92,10 @@ export class SpringBone {
     let angle = A.angleTo(C);
     if (angle > 1e-5) {
       if (angle > this.limit) {
-        // clamp, and pull the simulated tip back onto the limit cone
-        const k = this.limit / angle;
-        C.lerpVectors(A, C, k).normalize();
+        // clamp: turn the animated direction by exactly the limit toward the wanted one,
+        // and pull the simulated tip back onto that cone
+        AX.crossVectors(A, C).normalize();
+        C.copy(A).applyAxisAngle(AX, this.limit);
         angle = this.limit;
         this.tip.copy(C).transformDirection(parent.matrixWorld).multiplyScalar(this.len).add(B);
         this.vel.multiplyScalar(0.6);

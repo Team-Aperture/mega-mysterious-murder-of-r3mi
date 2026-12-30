@@ -46,10 +46,15 @@ export type CabinX = Cabin & {
   setShade?(row: number, k: number): void;
 };
 
-/** Plays a clip if this actor has it (placeholder models have none). */
+/**
+ * Plays a clip if this actor has it. A one-shot on the base layer returns by itself to the loop
+ * the actor was in (standing, sitting, sleeping), unless `onEnd` says what comes next.
+ */
 export function act(a: Actor, clip: string, o: { fade?: number; layer?: string; additive?: boolean; onEnd?: () => void; speed?: number } = {}): void {
-  if (a.has(clip)) void a.play(clip, { fade: o.fade ?? 0.25, layer: o.layer, additive: o.additive, onEnd: o.onEnd, speed: o.speed });
-  else o.onEnd?.();
+  if (!a.has(clip)) { o.onEnd?.(); return; }
+  const loop = !!a.anim.clips.get(clip)?.loop;
+  if (!loop && !o.layer && !o.onEnd) a.once(clip, o.fade ?? 0.25);
+  else void a.play(clip, { fade: o.fade ?? 0.25, layer: o.layer, additive: o.additive, onEnd: o.onEnd, speed: o.speed });
 }
 
 /** Puts an actor into a seat (root on the floor at the seat centre). */

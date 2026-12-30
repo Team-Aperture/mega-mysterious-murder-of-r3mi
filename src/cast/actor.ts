@@ -111,6 +111,8 @@ export class Actor {
   private lookYaw = 0;
   private lookPitch = 0;
   expression = 'neutral';
+  /** The loop one-shot clips return to. */
+  home = 'idle';
   /** Fires for events keyed in clips and for footsteps (`step.L`, `step.R`). */
   onEvent: ((name: string, a: Actor) => void) | null = null;
   /** Programmatic arm goals in world space (cutscenes: a hand on a prop). */
@@ -194,10 +196,22 @@ export class Actor {
 
   /* ------------------------------------------------------------------ acting */
 
-  play(name: string, opts: PlayOpts = {}): Promise<void> { return this.anim.play(name, opts); }
+  /**
+   * Plays a clip. A looping clip on the base layer becomes the actor's "home": the loop that
+   * one-shot clips return to (standing idle, sitting, sleeping).
+   */
+  play(name: string, opts: PlayOpts = {}): Promise<void> {
+    if ((opts.layer ?? 'base') === 'base' && this.anim.clips.get(name)?.loop) this.home = name;
+    return this.anim.play(name, opts);
+  }
   has(name: string): boolean { return this.anim.has(name); }
   /** Back to the idle loop. */
-  idle(fade = 0.3): void { void this.anim.play(this.def.idleClip ?? 'idle', { fade }); }
+  idle(fade = 0.3): void { void this.play(this.def.idleClip ?? 'idle', { fade }); }
+  /** Plays a one-shot clip and then returns to whatever loop the actor was in. */
+  once(name: string, fade = 0.2, then?: () => void): void {
+    const home = this.home;
+    void this.anim.play(name, { fade, onEnd: () => { void this.anim.play(home, { fade: 0.3 }); then?.(); } });
+  }
 
   express(name: string, instant = false): void {
     this.expression = name;
@@ -256,6 +270,7 @@ export class Actor {
     this.headingTarget = this.heading;
     for (const k of Object.keys(this.reach)) this.reach[k] = undefined;
     this.gait?.reset();
+    this.home = this.def.idleClip ?? 'idle';
     this.anim.reset(this.anim.has(this.def.idleClip ?? 'idle') ? (this.def.idleClip ?? 'idle') : undefined);
     this.express('neutral', true);
     this.parts.optic?.reset(hash(this.def.id));

@@ -297,7 +297,13 @@ export class Game {
     line.auto = o.auto;
     if (speaker && o.anim !== null) {
       const clip = o.anim ?? 'talk';
-      if (speaker.has(clip)) void speaker.play(clip, o.anim ? { fade: 0.2 } : { layer: 'accent', additive: true, fade: 0.12 });
+      if (speaker.has(clip)) {
+        // the default is a small accent on top of whatever the speaker is doing; a named clip
+        // is played in full and, if it is a one-shot, returns to the loop the speaker was in
+        if (!o.anim) void speaker.play(clip, { layer: 'accent', additive: true, fade: 0.12 });
+        else if (speaker.anim.clips.get(clip)?.loop) void speaker.play(clip, { fade: 0.25 });
+        else speaker.once(clip);
+      }
     }
     if (who === 'pa') { void this.dialogue.pa(line); return; }
     await this.dialogue.say(line);

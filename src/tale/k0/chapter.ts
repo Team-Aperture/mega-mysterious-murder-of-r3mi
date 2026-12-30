@@ -60,6 +60,8 @@ async function scene(c: Ctx, next: Phase, run: () => Promise<void>): Promise<voi
 }
 
 const lookAt = (a: Actor, b: Actor | null): void => { a.look = b ? b.eyePoint(new THREE.Vector3()) : null; };
+/** The small spoken accent, on top of whatever the actor is doing. */
+const accent = (a: Actor): void => { if (a.has('talk')) void a.play('talk', { layer: 'accent', additive: true, fade: 0.12 }); };
 const eyes = (a: Actor): (() => THREE.Vector3) => { const v = new THREE.Vector3(); return () => a.eyePoint(v); };
 
 /* ------------------------------------------------------------------ 1 · Der letzte Passagier */
@@ -152,7 +154,7 @@ function boardSpots(c: Ctx): Hotspot[] {
     { id: 'sleeper', label: 'Schlafender Passagier', at: at('sleeper12', 0.25), standX: rowX(12) - 0.5, face: 120,
       use: () => look('sleeper', 'sleeper12', L.way.sleeper, insert(at('sleeper12', 0.2), { dist: 2.6, rise: 0.4 })) },
     { id: 'troll', label: 'T-R0LL1', verb: 'Sprechen', at: () => troll.eyePoint(v), standX: X.ichDoor, face: -90,
-      use: async () => { seen('troll'); act(troll, 'talk'); await g.say(L.way.trolley, { shot: two(ich, troll, { dist: 3.6 }), move: 0.8, anim: null }); g.cam.move(follow(ich), 0.8); } },
+      use: async () => { seen('troll'); accent(troll); await g.say(L.way.trolley, { shot: two(ich, troll, { dist: 3.6 }), move: 0.8, anim: null }); g.cam.move(follow(ich), 0.8); } },
   ];
 }
 
@@ -517,7 +519,7 @@ async function report(c: Ctx): Promise<void> {
     lookAt(ich, r3mi);
     await g.say(L.report.standby, { shot: two(vtgm, r3mi, { dist: 3.2, favour: 0.5 }), move: 0.8, mood: 'suspicious' });
     await g.say(L.report.test1, { shot: onV(), mood: 'attentive' });
-    act(troll, 'talk');
+    accent(troll);
     await g.say(L.report.correct, { shot: onT, anim: null });
     // his arm slides off his knee
     g.cam.move(face(r3mi, { side: -0.4, dist: 3.1, ty: -0.55 }), 0.6);
@@ -571,7 +573,7 @@ async function report(c: Ctx): Promise<void> {
     lookAt(troll, vtgm);
     await g.wait(0.7);
     await g.say(L.report.death, { shot: onV(), mood: 'deadpan' });
-    act(troll, 'talk');
+    accent(troll);
     await g.say(L.report.menu, { shot: onT, anim: null });
     await g.say(L.report.order, { shot: onV(), mood: 'exasperated' });
     vtgm.express('deadpan');
@@ -622,7 +624,7 @@ async function report(c: Ctx): Promise<void> {
     lookAt(ich, troll);
     await g.say(L.duty.notMe, { shot: two(troll, ich, { dist: 3.6 }), move: 0.6, anim: 'shrug' });
     ich.idle(0.3);
-    act(troll, 'talk');
+    accent(troll);
     await g.say(L.duty.kit, { shot: onT, anim: null });
     // the drawer, the hat
     g.cam.move(two(troll, ich, { dist: 3.4 }), 0.7);
@@ -765,17 +767,17 @@ async function investigate(c: Ctx): Promise<void> {
     { id: 'screen', label: 'Bildschirm', at: at('screen'), standX: X.invMin + 0.1, face: -150,
       use: () => examine('examineHigh', insert(at('screen'), { dist: 1.9, rise: -0.2 }), async () => {
         await g.say(L.odd.screenA, { anim: null });
-        act(troll, 'talk');
+        accent(troll);
         await g.say(L.odd.screenT, { shot: face(troll, { side: 0.4, dist: 2.5, ty: -0.1 }), anim: null });
         note('oddities', 'screen');
       }) },
     { id: 'troll', label: 'T-R0LL1', verb: 'Sprechen', at: eyes(troll), standX: X.invMin, face: -90,
       use: async () => {
         g.cam.move(two(troll, ich, { dist: 3.4 }), 0.7);
-        act(troll, 'talk');
+        accent(troll);
         await g.say(L.more.wish, { anim: null });
         await g.say(L.more.howLong);
-        act(troll, 'talk');
+        accent(troll);
         await g.say(L.more.eightHours, { anim: null });
         g.cam.move(view, 0.8);
       } },
@@ -827,7 +829,7 @@ async function theCase(c: Ctx): Promise<void> {
     g.audio.sfx('sting');
     await g.say(L.case.case, { shot: onV, mood: 'alarmed', hold: 0.4 });
     vtgm.express('deadpan');
-    act(troll, 'talk');
+    accent(troll);
     await g.say(L.case.formM, { shot: onT, anim: null });
     lookAt(vtgm, troll);
     await g.say(L.case.nobody, { shot: onV, mood: 'suspicious' });

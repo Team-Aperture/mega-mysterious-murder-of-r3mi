@@ -135,7 +135,11 @@ export class Actor {
     for (const l of def.limbs) this.limbs.set(l.name, new Limb(this.rig, l));
     this.parts = def.build(this.rig);
     this.anim = new Animator(this.rig, def.clips);
-    this.anim.onEvent = (e: ClipEvent) => this.onEvent?.(e.name, this);
+    this.anim.onEvent = (e: ClipEvent) => {
+      // a clip can drop something into the character's own tank
+      if (e.name === 'tank.drop') this.parts.tank?.drop();
+      this.onEvent?.(e.name, this);
+    };
     this.gait = def.gait ? new Gait(def.gait, this.rig) : null;
     if (this.gait) this.gait.onStep = (f) => this.onEvent?.(`step.${f}`, this);
     for (const side of ['L', 'R']) {

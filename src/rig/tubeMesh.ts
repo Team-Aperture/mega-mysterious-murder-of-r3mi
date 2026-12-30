@@ -39,8 +39,8 @@ export class TubeMesh {
 
   constructor(material: THREE.Material, o: TubeOpts) {
     const ribs = o.ribs ?? 0, depth = o.ribDepth ?? 0.16;
-    // a rib needs about eight rings to read as a rib and not as a zigzag
-    const rings = this.rings = Math.max(o.rings ?? 48, ribs * 8);
+    // a rib needs about six rings to read as a rib and not as a zigzag
+    const rings = this.rings = Math.max(o.rings ?? 48, ribs * 6);
     const sides = this.sides = o.sides ?? 10;
     this.radii = new Float32Array(rings + 1);
     this.slope = new Float32Array(rings + 1);

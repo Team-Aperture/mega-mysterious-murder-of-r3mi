@@ -103,6 +103,9 @@ export class Tank {
   private time = 0;
   private readonly bottom: number;
   private readonly innerH: number;
+  /** Tablets on their way down: they sink, lie on the bottom and dissolve. */
+  private readonly tablets: Array<{ mesh: THREE.Mesh; t: number; x: number; z: number; spin: number }> = [];
+  private dropped = 0;
 
   constructor(readonly o: TankOpts) {
     const cap = o.cap ?? o.radius * 0.38;
@@ -147,7 +150,24 @@ export class Tank {
     this.write();
   }
 
+  /**
+   * Drops a tablet into the tank: it sinks through the liquid, settles on the bottom and
+   * dissolves. (The fizz is `sparkleTarget`; the story sets that.)
+   */
+  drop(): void {
+    const r = this.o.radius;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.2, r * 0.09, 14), TABLET);
+    // each one lands in a slightly different spot (deterministic: it depends on how many came before)
+    const a = this.dropped * 2.4, d = r * 0.38 * ((this.dropped % 3) / 2);
+    this.dropped++;
+    this.tablets.push({ mesh, t: 0, x: Math.cos(a) * d, z: Math.sin(a) * d, spin: a });
+    this.group.add(mesh);
+  }
+
   reset(): void {
+    for (const t of this.tablets) { this.group.remove(t.mesh); t.mesh.geometry.dispose(); }
+    this.tablets.length = 0;
+    this.dropped = 0;
     this.started = false;
     this.tiltX.reset(0);
     this.tiltZ.reset(0);
@@ -183,7 +203,29 @@ export class Tank {
       this.tiltX.step(dt);
       this.tiltZ.step(dt);
     }
+    if (this.tablets.length) this.sink(dt);
     this.write();
+  }
+
+  private sink(dt: number): void {
+    const top = this.bottom + this.innerH * this.level;
+    const fall = 0.9, lie = 7;
+    for (let i = this.tablets.length - 1; i >= 0; i--) {
+      const t = this.tablets[i];
+      t.t += dt;
+      const k = Math.min(1, t.t / fall);
+      // into the liquid quickly, then slower, tumbling
+      const y = top + 0.03 - (top + 0.03 - this.bottom - 0.006) * (1 - (1 - k) * (1 - k));
+      t.mesh.position.set(t.x * k, y, t.z * k);
+      t.mesh.rotation.set(Math.sin(t.t * 9 + t.spin) * (1 - k) * 1.2, t.spin, Math.cos(t.t * 7 + t.spin) * (1 - k) * 1.2);
+      const gone = Math.max(0, (t.t - fall) / lie);
+      t.mesh.scale.setScalar(Math.max(0.001, 1 - gone));
+      if (gone >= 1) {
+        this.group.remove(t.mesh);
+        t.mesh.geometry.dispose();
+        this.tablets.splice(i, 1);
+      }
+    }
   }
 
   private write(): void {
@@ -204,3 +246,4 @@ export class Tank {
 }
 const Z = new THREE.Vector3(0, 0, 1);
 const N = new THREE.Vector3();
+const TABLET = new THREE.MeshStandardMaterial({ color: 0xeaf7e4, emissive: 0x9fe8b0, emissiveIntensity: 0.9, roughness: 0.7 });

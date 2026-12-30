@@ -28,7 +28,7 @@ export const R3MI_BONES: BoneDef[] = [
   { name: 'chest', parent: 'waist', at: [0, 0.215, 0] },
   { name: 'neck', parent: 'chest', at: [0, 0.335, 0.005] },
   { name: 'head', parent: 'neck', at: [0, 0.075, 0] },
-  { name: 'tank', parent: 'chest', at: [0, 0.445, -0.3], rot: [-11, 0, 0] },
+  { name: 'tank', parent: 'chest', at: [0, 0.445, -0.335], rot: [-11, 0, 0] },
   { name: 'armL', parent: 'chest', at: [0.232, 0.262, 0] },
   { name: 'foreL', parent: 'armL', at: [0, -0.325, 0] },
   { name: 'handL', parent: 'foreL', at: [0, -0.345, 0] },
@@ -117,8 +117,8 @@ function build(rig: Rig): CharacterParts {
   for (const s of [1, -1]) disc(black, chest, [s * 0.2, 0.262, 0], 0.07, 0.05, 'x');
   // back plate and the mast that carries the tank
   box(dark, chest, [0, 0.2, -0.118], 0.16, 0.22, 0.05, 0.02);
-  tube(black, chest, [0, 0.27, -0.13], [0, 0.4, -0.215], 0.022, 0.02);
-  box(black, chest, [0, 0.4, -0.215], 0.07, 0.085, 0.07, 0.014);
+  tube(black, chest, [0, 0.27, -0.13], [0, 0.4, -0.235], 0.022, 0.02);
+  box(black, chest, [0, 0.4, -0.24], 0.07, 0.085, 0.08, 0.014);
 
   /* ---------------------------------------------------------------- neck and head */
   const neck = rig.bone('neck');
@@ -290,20 +290,23 @@ function build(rig: Rig): CharacterParts {
   const root = rig.root;
   // 1: crown port -> hub, a round hoop over the back of the head
   features.push(new Hose(root, socket(port, [0, 0.036, 0], [0, 0.24, 0.02]), socket(hub, [0, 0.03, -0.004], [0, 0.36, -0.05]), hoseMat,
-    { radius: 0.027, ribs: 12, ribDepth: 0.24, sides: 12 }, { points: 9, stiffness: 420, zeta: 0.4 }));
+    { radius: 0.027, ribs: 24, ribDepth: 0.2, sides: 12 }, { points: 9, stiffness: 420, zeta: 0.4 }));
   // 2: hub -> tank top, a second hoop
-  features.push(new Hose(root, socket(hub, [0, 0.0, -0.03], [0, 0.3, -0.2]), socket(topSock, [0, 0.03, 0], [0, 0.34, 0.05]), hoseMat,
-    { radius: 0.027, ribs: 13, ribDepth: 0.24, sides: 12 }, { points: 9, stiffness: 520, zeta: 0.4 }));
+  features.push(new Hose(root, socket(hub, [0, 0.0, -0.03], [0, 0.2, 0.0]), socket(topSock, [0, 0.03, 0], [0, 0.22, -0.02]), hoseMat,
+    { radius: 0.027, ribs: 26, ribDepth: 0.2, sides: 12 }, { points: 9, stiffness: 520, zeta: 0.4 }));
   // 3: the fluid hose, tank bottom -> the back of the left elbow; it bows out behind the upper arm
   const fluidMat = new THREE.MeshStandardMaterial({ color: 0x1f6f38, emissive: PAL.r3Fluid, emissiveIntensity: 0.85, roughness: 0.35 });
   leds.fluidHose = { mat: fluidMat, base: 0.85 };
   features.push(new Hose(root, socket(botSock, [0, -0.024, 0], [0.12, -0.2, -0.12]), socket(anchors.elbowSocket, [0, -0.024, 0], [0.04, -0.3, 0.02]), fluidMat,
-    { radius: 0.024, ribs: 26, ribDepth: 0.14, sides: 12 }, { points: 11, stiffness: 300, zeta: 0.36 }));
+    { radius: 0.024, ribs: 40, ribDepth: 0.12, sides: 10 }, { points: 11, stiffness: 300, zeta: 0.36 }));
 
   // the head sits on a thin neck: let it lag a little
   features.push(new Lag(head, [0, 0.3, 0], { freq: 3.2, zeta: 0.55, limit: 5 }));
 
-  anchors.tankCap = group(tankBone, [0, 0.215, 0.03]);
+  // the filler cap the tablets go in through
+  disc(dark, tankBone, [0, 0.212, 0.045], 0.022, 0.014, 'y', 0.3);
+  disc(black, tankBone, [0, 0.222, 0.045], 0.012, 0.008, 'y', 0.3);
+  anchors.tankCap = group(tankBone, [0, 0.215, 0.045]);
   anchors.chest = group(chest, [0, 0.18, 0.12]);
   return { optic, tank, features, leds, anchors };
 }
@@ -318,7 +321,7 @@ const SIT_Y = -0.385;
 /** Everything dark (the tablets switch off every light he has). */
 const DARK = { '@eye.dim': 0, '@led.chest': 0, '@led.shoulder': 0, '@led.elbow': 0, '@led.fluidHose': 0.3 };
 /** The cap of his tank, in chest space (where a hand has to go to drop something in). */
-const CAP: [number, number, number] = [0.0, 0.715, -0.3];
+const CAP: [number, number, number] = [0.0, 0.715, -0.335];
 /** Where his right hand holds the tin, in chest space. */
 const TIN: [number, number, number] = [-0.03, 0.06, 0.3];
 const armGoal = (side: 'L' | 'R', p: [number, number, number], space = 1, w = 1): Record<string, number> => ({
@@ -436,7 +439,7 @@ const CLIPS: ClipDef[] = [
     [0.3, { 'chest.ry': 4, ...armGoal('L', [CAP[0] + 0.02, CAP[1] + 0.05, CAP[2] + 0.02]), 'fingersL.rx': -60, 'head.ry': 14 }, 'in'],
     [0.4, { ...armGoal('L', CAP), 'fingersL.rx': -10, 'head.ry': 14 }, 'sineInOut'],
     [0.62, { 'chest.ry': 8, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }],
-  ], { loop: true, events: [{ t: 0.41, name: 'plop' }] }),
+  ], { loop: true, events: [{ t: 0.41, name: 'tank.drop' }, { t: 0.41, name: 'plop' }] }),
   // the lights go out one after the other, and he sinks against the backrest
   blocked('powerDown', 5.4, [
     [0, { ...SIT_SIDE, '@eye.dim': 1, '@led.chest': 1, '@led.shoulder': 1, '@led.elbow': 1, '@led.fluidHose': 1 }, 'sineInOut'],

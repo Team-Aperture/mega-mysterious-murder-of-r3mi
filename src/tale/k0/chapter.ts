@@ -762,7 +762,7 @@ async function investigate(c: Ctx): Promise<void> {
         note('findings', 'tank');
       }) },
     { id: 'bag', label: 'Reisetasche', at: at('bag14', 0.25), standX: -0.92, face: 140,
-      use: () => examine('examineLow', insert(at('bag14', 0.15), { dx: 0.45, rise: 1.0, dist: 2.4, fov: 20 }), async () => {
+      use: () => examine('examineLow', insert(at('bag14', 0.15), { dx: 0.1, rise: 1.0, dist: 2.4, fov: 22 }), async () => {
         await g.say(L.find.bagA, { anim: null });
         await g.say(L.find.bagV, { mood: 'suspicious' });
         vtgm.express('deadpan');
@@ -777,8 +777,10 @@ async function investigate(c: Ctx): Promise<void> {
         vtgm.express('deadpan');
         note('oddities', 'coffee');
       }) },
-    { id: 'window', label: 'Fenster', at: at('window13'), standX: X.invMax, face: -160,
-      use: () => examine('examineHigh', insert(at('window13'), { dx: -0.3, rise: 0.35, dist: 3.3, fov: 14 }), async () => {
+    // the window of row 13 is filmed from the tail side, over the empty seats 13A and 13B and past
+    // V-TGM's hands on the backrest; ICH stands just outside that line
+    { id: 'window', label: 'Fenster', at: at('window13'), standX: -0.6, face: -166,
+      use: () => examine('examineHigh', insert(at('window13'), { dx: 1.6, rise: 0.9, dist: 3.3, fov: 14 }), async () => {
         await g.say(L.odd.windowA, { anim: null });
         await g.say(L.odd.windowB, { anim: null });
         note('oddities', 'window');

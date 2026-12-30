@@ -11,7 +11,8 @@ import './ui/game.css';
 /**
  * Routes:
  *   (default)          the game: title screen, then Kapitel 0
- *   ?dev=model&c=…     model viewer (see dev/viewer.ts)
+ *   ?lab               Figurenlabor: every character, clip and expression (see dev/lab.ts)
+ *   ?dev=model&c=…     model viewer for deterministic pictures (see dev/viewer.ts)
  *   ?dev=set           cabin viewer (see dev/setViewer.ts)
  *   ?q=low|mid|high    force a quality tier
  *   ?speed=4           run the game clock faster (tests)
@@ -34,6 +35,11 @@ async function boot(): Promise<void> {
   if (dev === 'set') {
     const { startSetViewer } = await import('./dev/setViewer');
     await startSetViewer(stageEl, params);
+    return;
+  }
+  if (params.has('lab')) {
+    const { startLab } = await import('./dev/lab');
+    await startLab(stageEl, ui, params);
     return;
   }
   if (!RELAUNCH_READY && !params.has('next')) {

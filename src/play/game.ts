@@ -528,13 +528,15 @@ export class Game {
       if (k === ' ' || k === 'enter' || k === 'e') {
         if (this.dialogue.choosing) return;
         if (this.dialogue.advance()) { e.preventDefault(); return; }
+        // a focused button (a hotspot, the case file) handles its own Enter and Space
+        if (k !== 'e' && (e.target as HTMLElement | null)?.closest?.('button, a, input, select')) return;
         if (this.control && !this.usingSpot && k !== ' ') {
           const s = this.nearestSpot();
           if (s) { e.preventDefault(); void this.useHotspot(s); }
         }
         return;
       }
-      if (k === 'tab' && this.control) { e.preventDefault(); this.spotLayer.classList.toggle('labels'); return; }
+      if (k === 'h' && this.control) { this.spotLayer.classList.toggle('labels'); return; }
       this.keys.add(k);
     });
     addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));

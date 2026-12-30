@@ -111,6 +111,7 @@ export function titleScreen(g: Game, canContinue: boolean): Promise<'new' | 'con
     if (canContinue) menu.append(button('Weiterspielen', () => go('continue')));
     menu.append(button(canContinue ? 'Neues Spiel' : 'Spiel starten', () => go('new')));
     menu.append(button('Einstellungen', () => openSettings(g), true));
+    menu.append(button('Figurenlabor', () => { location.href = `${location.pathname}?lab`; }, true));
     g.ui.append(el);
     (menu.querySelector('button') as HTMLElement).focus();
   });

@@ -150,7 +150,7 @@ function build(rig: Rig): CharacterParts {
   const bezel = disc(black, hc, [0, eyeY, eyeZ - 0.004], 0.09, 0.05, 'z', 0.35, 40);
   bezel.name = 'bezel';
   ring(black, hc, [0, eyeY, eyeZ + 0.02], 0.08, 0.011, 'z');
-  const optic = new Optic({ radius: 0.071, color: PAL.r3Eye, arc: 1, ringWidth: 0.08, travel: 0.2, light: 0.3 });
+  const optic = new Optic({ radius: 0.071, color: PAL.r3Eye, arc: 1, ringWidth: 0.08, travel: 0.2, light: 0.13 });
   optic.group.position.set(0, eyeY, eyeZ + 0.0225);
   hc.add(optic.group);
   const eyeAnchor = group(hc, [0, eyeY, eyeZ + 0.03]);

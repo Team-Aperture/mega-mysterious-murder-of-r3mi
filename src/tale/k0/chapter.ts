@@ -651,7 +651,8 @@ async function report(c: Ctx): Promise<void> {
     g.audio.sfx('drawer', { gain: 0.7 });
     await g.wait(0.6);
     act(troll, 'bow');
-    await g.say(L.duty.office, { shot: onT, anim: null });
+    // both in frame: this is the first look at the hat
+    await g.say(L.duty.office, { shot: two(troll, ich, { dist: 3.4 }), anim: null });
     lookAt(vtgm, ich);
     lookAt(ich, vtgm);
     ich.face(60);

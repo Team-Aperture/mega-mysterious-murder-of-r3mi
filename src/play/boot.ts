@@ -1,6 +1,6 @@
 import { wide } from './director';
 import { Game } from './game';
-import { clearProgress, defaultProgress, loadProgress } from './state';
+import { clearProgress, defaultProgress, loadProgress, PHASES, type Phase } from './state';
 import { runChapter } from '../tale/k0/chapter';
 import { arrange, makeProps } from '../tale/k0/stage';
 import { rowX } from '../set/layout';
@@ -41,8 +41,15 @@ export async function startGame(host: HTMLElement, ui: HTMLElement, params: URLS
   loading.done();
   (window as unknown as { __ready: boolean }).__ready = true;
 
-  const how = params.get('start') === 'new' ? 'new' : params.get('start') === 'continue' && canContinue ? 'continue' : await titleScreen(g, canContinue);
-  if (how === 'new') { clearProgress(); g.progress = defaultProgress(); }
+  // ?phase=secret jumps straight to the start of a phase (for looking at one scene)
+  const jump = params.get('phase') as Phase | null;
+  if (jump && PHASES.includes(jump)) {
+    g.progress = { ...defaultProgress(), phase: jump };
+    if (jump === 'case') g.progress.findings = ['r3mi', 'tank', 'bag'];
+  } else {
+    const how = params.get('start') === 'new' ? 'new' : params.get('start') === 'continue' && canContinue ? 'continue' : await titleScreen(g, canContinue);
+    if (how === 'new') { clearProgress(); g.progress = defaultProgress(); }
+  }
   await g.fade(1, 0.6);
   await runChapter(g, hud);
 }

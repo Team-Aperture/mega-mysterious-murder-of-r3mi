@@ -698,7 +698,7 @@ async function investigate(c: Ctx): Promise<void> {
   };
   const onV = face(vtgm, { side: -0.25, dist: 2.3, ty: -0.02 });
   const onI = face(ich, { side: 0.3, dist: 2.6 });
-  const tankPoint = (): THREE.Vector3 => r3mi.point('tank', v);
+  const tankPoint = (): THREE.Vector3 => r3mi.point('tank', v, [0, 0.12, 0]);
 
   const pocket = async (): Promise<void> => {
     if (!g.control || g.busy) return;
@@ -717,7 +717,7 @@ async function investigate(c: Ctx): Promise<void> {
   hud.onPocket = () => void pocket();
 
   const spots: Hotspot[] = [
-    { id: 'r3mi', label: 'R-3MI', at: eyes(r3mi), standX: X.invMax, face: 115,
+    { id: 'r3mi', label: 'R-3MI', at: () => r3mi.point('chest', v), standX: X.invMax, face: 115,
       use: () => examine('examineHigh', face(r3mi, { side: -0.3, dist: 2.4, ty: -0.2 }), async () => {
         await g.say(L.find.r3miA, { anim: null });
         g.audio.sfx('snore', { gain: 0.25 });

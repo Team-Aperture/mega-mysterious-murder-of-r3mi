@@ -16,6 +16,7 @@ import './ui/game.css';
  *   ?dev=set           cabin viewer (see dev/setViewer.ts)
  *   ?q=low|mid|high    force a quality tier
  *   ?speed=4           run the game clock faster (tests)
+ *   ?phase=secret      start at a phase of the chapter: board, meet, secret, report, investigate, case
  * The 2D prototype of the first Chapter 0 lives on its own page: classic/
  */
 const params = new URLSearchParams(location.search);

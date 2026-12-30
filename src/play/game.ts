@@ -451,6 +451,7 @@ export class Game {
   private placeSpots(): void {
     if (!this.control) return;
     const out = { x: 0, y: 0, visible: true };
+    const shown: Array<{ el: HTMLElement; x: number; y: number }> = [];
     for (const s of this.hotspots) {
       const el = this.spotEls.get(s.id)!;
       const on = !s.active || s.active();
@@ -458,8 +459,23 @@ export class Game {
       this.stage.project(s.at(), out);
       const vis = out.visible && out.x > -40 && out.x < this.stage.width + 40;
       el.style.display = vis ? '' : 'none';
-      if (vis) el.style.transform = `translate(${out.x.toFixed(1)}px, ${out.y.toFixed(1)}px)`;
+      if (vis) shown.push({ el, x: out.x, y: out.y });
     }
+    // markers never sit on top of each other: push close pairs apart (a finger needs the room)
+    const MIN = 52;
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) {
+        const a = shown[i], b = shown[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d >= MIN) continue;
+        if (d < 0.5) { dx = 0; dy = 1; } else { dx /= d; dy /= d; }
+        const push = (MIN - d) / 2;
+        a.x -= dx * push; a.y -= dy * push;
+        b.x += dx * push; b.y += dy * push;
+      }
+    }
+    for (const m of shown) m.el.style.transform = `translate(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px)`;
   }
 
   /** Walks ICH to a hotspot and uses it. */

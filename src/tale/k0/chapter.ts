@@ -262,14 +262,14 @@ async function meet(c: Ctx): Promise<void> {
     await g.wait(0.7);
     r3mi.express('annoyed');
     lookAt(ich, r3mi);
-    await g.say(L.seat.built, { shot: face(r3mi, { side: -0.5, dist: 3.0, ty: -0.35 }), anim: null });
+    await g.say(L.seat.built, { shot: face(r3mi, { side: -0.45, dist: 3.5, ty: -0.24 }), anim: null });
     // second attempt
     g.cam.move(seatShot, 0.7);
     act(r3mi, 'sitKnees', { fade: 0.5 });
     g.audio.sfx('servo');
     await g.wait(0.9);
     await g.say(L.seat.measured, { shot: face(vtgm, { side: 0.4, dist: 2.4 }), mood: 'deadpan' });
-    await g.say(L.seat.fits, { shot: face(r3mi, { side: -0.5, dist: 3.0, ty: -0.35 }), mood: 'happy', anim: null });
+    await g.say(L.seat.fits, { shot: face(r3mi, { side: -0.45, dist: 3.5, ty: -0.24 }), mood: 'happy', anim: null });
     // the recline
     g.cam.move(seatShot, 0.6);
     await g.wait(0.3);
@@ -284,7 +284,7 @@ async function meet(c: Ctx): Promise<void> {
     g.audio.sfx('bonk');
     g.cam.bump(1.8);
     await g.wait(0.7);
-    await g.say(L.seat.knees, { shot: face(r3mi, { side: -0.5, dist: 3.0, ty: -0.35 }), anim: null });
+    await g.say(L.seat.knees, { shot: face(r3mi, { side: -0.45, dist: 3.5, ty: -0.24 }), anim: null });
     await g.say(L.seat.button, { shot: face(vtgm, { side: 0.4, dist: 2.4 }), mood: 'deadpan' });
     act(vtgm, 'pressButton', { layer: 'arm', fade: 0.1 });
     await g.wait(0.45);

@@ -87,6 +87,27 @@ export class BoundClip {
     }
   }
 
+  /**
+   * Adds this clip, weighted, to per-channel sums. Used when several clips of one layer are
+   * active at once (a cross-fade), so that they can be averaged before they touch the pose.
+   */
+  gather(t: number, weight: number, sumW: Float32Array, sumV: Float32Array, pW: Record<string, number>, pV: Record<string, number>): void {
+    const lt = this.localTime(t);
+    const loopLen = this.def.loop ? this.def.duration : 0;
+    for (const b of this.bones) {
+      let val = sample(b.keys, lt, loopLen);
+      if (b.deg) val *= DEG;
+      const i = b.bone * NCH + b.ch;
+      sumW[i] += weight;
+      sumV[i] += val * weight;
+    }
+    for (const p of this.params) {
+      const val = sample(p.keys, lt, loopLen);
+      pW[p.name] = (pW[p.name] ?? 0) + weight;
+      pV[p.name] = (pV[p.name] ?? 0) + val * weight;
+    }
+  }
+
   /** Events whose time lies in (from, to], handling loop wraps. */
   eventsBetween(from: number, to: number): ClipEvent[] {
     const ev = this.def.events;

@@ -25,7 +25,9 @@ export const X = {
   ichRow: rowX(15) - 0.08,
   /** T-R0LL1 with its nose at R-3MI's legs, and two rows back to make room. */
   trollLegs: -1.02,
-  trollBack: -1.98,
+  trollBack: -2.06,
+  /** Where ICH stands for the hand-over: a step short of the trolley's drawer, which comes out 30 cm. */
+  ichKit: -1.02,
   /** Where ICH lands after falling over the legs. */
   ichFell: -0.86,
   /** The stretch of aisle ICH investigates from. */

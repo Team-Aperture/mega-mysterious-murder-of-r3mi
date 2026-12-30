@@ -168,8 +168,9 @@ async function meet(c: Ctx): Promise<void> {
   await scene(c, 'secret', async () => {
     const all = group([ich, vtgm, r3mi], { pad: 1.5, fov: 27, ty: 1.2 });
     const onR = face(r3mi, { side: -0.5, dist: 2.9, ty: -0.25 });
-    const onV = face(vtgm, { side: 0.35, dist: 2.3, ty: -0.02 });
-    const rv = two(vtgm, r3mi, { dist: 3.4, favour: 0.6 });
+    const onV = face(vtgm, { side: 0.6, dist: 2.3, ty: -0.02 });
+    // wide enough for the tall one's whole head
+    const rv = two(vtgm, r3mi, { dist: 4.3, favour: 0.7 });
     g.cam.move(all, 1.4);
     await g.walk(ich, X.ichMeet, { face: 75 });
     lookAt(ich, r3mi);
@@ -270,7 +271,7 @@ async function meet(c: Ctx): Promise<void> {
     act(r3mi, 'sitKnees', { fade: 0.5 });
     g.audio.sfx('servo');
     await g.wait(0.9);
-    await g.say(L.seat.measured, { shot: face(vtgm, { side: 0.4, dist: 2.4 }), mood: 'deadpan' });
+    await g.say(L.seat.measured, { shot: face(vtgm, { side: 0.7, dist: 2.4 }), mood: 'deadpan' });
     await g.say(L.seat.fits, { shot: face(r3mi, { side: -0.45, dist: 3.5, ty: -0.24 }), mood: 'happy', anim: null });
     // the recline
     g.cam.move(seatShot, 0.6);
@@ -287,7 +288,7 @@ async function meet(c: Ctx): Promise<void> {
     g.cam.bump(1.8);
     await g.wait(0.7);
     await g.say(L.seat.knees, { shot: face(r3mi, { side: -0.45, dist: 3.5, ty: -0.24 }), anim: null });
-    await g.say(L.seat.button, { shot: face(vtgm, { side: 0.4, dist: 2.4 }), mood: 'deadpan' });
+    await g.say(L.seat.button, { shot: face(vtgm, { side: 0.7, dist: 2.4 }), mood: 'deadpan' });
     act(vtgm, 'pressButton', { layer: 'arm', fade: 0.1 });
     await g.wait(0.45);
     g.audio.sfx('click');
@@ -320,7 +321,7 @@ async function secret(c: Ctx): Promise<void> {
   const tank = r3mi.parts.tank;
   await scene(c, 'report', async () => {
     const trio = group([vtgm, r3mi, ich], { pad: 1.0, fov: 27, ty: 1.05, dist: 5.0 });
-    const onV = face(vtgm, { side: 0.4, dist: 2.4 });
+    const onV = face(vtgm, { side: 0.7, dist: 2.4 });
     const onR = face(r3mi, { side: 0.25, dist: 2.5, ty: -0.2 });
     const pair = two(r3mi, ich, { dist: 3.3, favour: 0.4, dx: 0.5 });
     g.cam.cut(trio);
@@ -489,14 +490,12 @@ async function report(c: Ctx): Promise<void> {
     g.audio.sfx('roll');
     await g.walk(troll, X.trollLegs, { speed: 0.6 });
     act(troll, 'bump');
-    g.audio.sfx('bump');
-    g.cam.bump(0.8);
+    if (!troll.has('bump')) { g.audio.sfx('bump'); g.cam.bump(0.8); }
     await g.wait(0.9);
     await g.say(L.report.way1, { shot: two(troll, r3mi, { dist: 3.8, favour: 0.45 }), move: 1.0, anim: null });
     act(troll, 'bump');
     await g.wait(0.35);
-    g.audio.sfx('bump');
-    g.cam.bump(0.8);
+    if (!troll.has('bump')) { g.audio.sfx('bump'); g.cam.bump(0.8); }
     await g.wait(0.7);
     await g.say(L.report.way2, { anim: null });
     vtgm.express('suspicious');
@@ -611,13 +610,13 @@ async function report(c: Ctx): Promise<void> {
     g.cam.move(wide(-0.35, { dist: 5.0, fov: 27, ty: 0.85, y: 1.2 }), 0.9);
     lookAt(ich, null);
     await g.walk(ich, 0.34, { speed: 1.25 });
-    act(ich, 'trip', { fade: 0.08 });
+    act(ich, 'trip', { fade: 0.08, onEnd: () => undefined }); // stays down until `getUp`
     g.audio.sfx('whoosh', { gain: 0.6 });
     await g.tween(ich, { x: X.ichFell }, 1.0, 'quadOut');
     if (!ich.has('trip')) { g.audio.sfx('thud'); g.cam.bump(2.5); }
     vtgm.express('exasperated');
     await g.wait(1.3);
-    act(ich, 'getUp', { fade: 0.1, onEnd: () => ich.idle(0.3) });
+    act(ich, 'getUp', { fade: 0, onEnd: () => ich.idle(0.3) });
     await g.wait(ich.has('getUp') ? 1.9 : 0.4);
     ich.face(70);
     await g.say(L.duty.warned, { shot: face(ich, { side: -0.4, dist: 2.8 }), move: 0.6 });
@@ -631,7 +630,7 @@ async function report(c: Ctx): Promise<void> {
     await g.say(L.duty.kit, { shot: onT, anim: null });
     // the drawer, the hat
     g.cam.move(two(troll, ich, { dist: 3.4 }), 0.7);
-    void g.walk(ich, X.invMin, { speed: 0.8, face: -90 });
+    void g.walk(ich, X.ichKit, { speed: 0.8, face: -90 });
     g.audio.sfx('drawer');
     show(troll, 'detectiveSet');
     act(troll, 'drawerOpen', { onEnd: () => act(troll, 'drawerOpenHold', { fade: 0.05 }) });

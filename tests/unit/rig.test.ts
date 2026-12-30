@@ -67,6 +67,49 @@ describe('rig', () => {
   });
 });
 
+describe('cross-fades', () => {
+  const sitA = blocked('sitA', 1, [[0, { 'pelvis.y': -0.4, 'legL.rx': -80, '@seat': 1 }]], { loop: true });
+  const sitB = blocked('sitB', 1, [[0, { 'pelvis.y': -0.4, 'armL.rx': -30, '@seat': 1 }]], { loop: true });
+  const at = (anim: Animator, rig: Rig, bone: string, ch: 'rx' | 'y'): number => {
+    rig.pose.reset();
+    anim.evaluate(rig.pose);
+    return rig.pose.get(rig.boneIndex(bone), ch);
+  };
+
+  it('holds what both clips agree on, and fades what only one of them keys', () => {
+    const rig = new Rig('t', BONES);
+    const anim = new Animator(rig, [sitA, sitB]);
+    void anim.play('sitA', { fade: 0 });
+    anim.update(0.1);
+    void anim.play('sitB', { fade: 1 });
+    for (const t of [0.25, 0.5, 0.75]) {
+      anim.update(0.25);
+      // the hips stay down the whole way: no dip toward standing in the middle
+      expect(at(anim, rig, 'pelvis', 'y')).toBeCloseTo(-0.4, 5);
+      expect(rig.pose.params['seat']).toBeCloseTo(1, 5);
+      // the leg only sitA bends straightens, the arm only sitB lifts comes up, both linearly
+      expect(at(anim, rig, 'legL', 'rx')).toBeCloseTo((-80 * (1 - t) * Math.PI) / 180, 4);
+      expect(at(anim, rig, 'armL', 'rx')).toBeCloseTo((-30 * t * Math.PI) / 180, 4);
+    }
+    anim.update(0.3);
+    expect(at(anim, rig, 'legL', 'rx')).toBeCloseTo(0, 5);
+    expect(at(anim, rig, 'armL', 'rx')).toBeCloseTo((-30 * Math.PI) / 180, 5);
+  });
+
+  it('an overlay that is replaced by another keeps covering the base in between', () => {
+    const rig = new Rig('t', BONES);
+    const drop = blocked('drop', 1, [[0, { 'armL.rx': 60 }]], { loop: true });
+    const hang = blocked('hang', 1, [[0, { 'armL.rx': 60 }]], { loop: true });
+    const anim = new Animator(rig, [sitB, drop, hang]);
+    void anim.play('sitB', { fade: 0 });
+    void anim.play('drop', { layer: 'arm', fade: 0 });
+    anim.update(0.1);
+    void anim.play('hang', { layer: 'arm', fade: 0.4 });
+    anim.update(0.2);
+    expect(at(anim, rig, 'armL', 'rx')).toBeCloseTo((60 * Math.PI) / 180, 5);
+  });
+});
+
 describe('two-bone IK', () => {
   const setup = (): { rig: Rig; leg: Limb; arm: Limb } => {
     const rig = new Rig('t', BONES);

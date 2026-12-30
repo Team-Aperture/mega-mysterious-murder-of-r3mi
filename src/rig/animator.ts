@@ -53,6 +53,8 @@ export class Animator {
   readonly clips = new Map<string, BoundClip>();
   private readonly layers: Layer[] = [{ name: 'base', additive: false, tracks: [] }];
   onEvent: ((e: ClipEvent, clip: string) => void) | null = null;
+  private sumW = new Float32Array(0);
+  private sumV = new Float32Array(0);
 
   constructor(readonly rig: Rig, defs: ClipDef[] = []) {
     for (const d of defs) this.add(d);
@@ -160,12 +162,41 @@ export class Animator {
     for (const f of ended) f();
   }
 
-  /** Writes all layers into `pose` (which should start at rest). */
+  /**
+   * Writes all layers into `pose` (which should start at rest).
+   *
+   * While a layer cross-fades, its clips are averaged by weight first and the average then covers
+   * what lies below: a channel both clips key goes straight from one value to the other (two
+   * seated poses stay seated in between), a channel only one of them keys fades to or from what is
+   * underneath.
+   */
   evaluate(pose: Pose): void {
+    const v = pose.v;
     for (const l of this.layers) {
-      for (const t of l.tracks) {
-        if (t.weight <= 0) continue;
-        t.clip.apply(pose, t.time, t.weight, l.additive);
+      if (l.additive) {
+        for (const t of l.tracks) if (t.weight > 0) t.clip.apply(pose, t.time, t.weight, true);
+        continue;
+      }
+      let n = 0;
+      let only: Track | null = null;
+      for (const t of l.tracks) if (t.weight > 0) { n++; only = t; }
+      if (!only) continue;
+      if (n === 1) { only.clip.apply(pose, only.time, Math.min(1, only.weight), false); continue; }
+      if (this.sumW.length !== v.length) { this.sumW = new Float32Array(v.length); this.sumV = new Float32Array(v.length); }
+      const sumW = this.sumW, sumV = this.sumV;
+      sumW.fill(0);
+      sumV.fill(0);
+      const pW: Record<string, number> = {}, pV: Record<string, number> = {};
+      for (const t of l.tracks) if (t.weight > 0) t.clip.gather(t.time, t.weight, sumW, sumV, pW, pV);
+      for (let i = 0; i < v.length; i++) {
+        const w = sumW[i];
+        if (w > 0) v[i] += (sumV[i] / w - v[i]) * Math.min(1, w);
+      }
+      for (const name in pW) {
+        const w = pW[name];
+        const val = pV[name] / w;
+        const cur = pose.params[name];
+        pose.params[name] = cur === undefined || w >= 1 ? val : cur + (val - cur) * w;
       }
     }
   }

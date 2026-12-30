@@ -10,6 +10,7 @@ import './ui/base.css';
  * Routes:
  *   (default)          the game
  *   ?dev=model&c=…     model viewer (see dev/viewer.ts)
+ *   ?dev=set           cabin viewer (see dev/setViewer.ts)
  * The 2D prototype of the first Chapter 0 lives on its own page: classic/
  */
 const params = new URLSearchParams(location.search);
@@ -24,6 +25,11 @@ async function boot(): Promise<void> {
   if (dev === 'model') {
     const { startViewer } = await import('./dev/viewer');
     await startViewer(stageEl, params);
+    return;
+  }
+  if (dev === 'set') {
+    const { startSetViewer } = await import('./dev/setViewer');
+    await startSetViewer(stageEl, params);
     return;
   }
   if (!RELAUNCH_READY && !params.has('next')) {

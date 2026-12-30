@@ -1,6 +1,6 @@
 /**
  * ICH's case file. Each clue: what he saw, and what he concluded. The conclusions are wrong in
- * entertaining ways; one is accidentally right (team: see docs/SPOILERS_TEAM_ONLY.md).
+ * entertaining ways; one is accidentally right (team: see docs/STORY.md).
  */
 export interface Clue { id: string; title: string; obs: string; ded: string }
 

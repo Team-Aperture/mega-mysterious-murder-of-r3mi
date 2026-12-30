@@ -1,19 +1,20 @@
-# Character bible: R-3MI, V-TGM, ICH
+# Character bible: R-3MI, V-TGM, ICH, T-R0LL1
 
-This is a working reference for writers, animators and programmers. R-3MI and V-TGM are **established
+This is a working reference for writers, animators and programmers. R-3MI, V-TGM and ICH are **established
 Team_Aperture characters**: everything marked *canon* comes from earlier projects (see
-[REFERENCE_GUIDE.md](REFERENCE_GUIDE.md)). Everything marked *spin-off* is a comedic adaptation for this
-game only and must not be fed back into the main series as canon.
+[REFERENCE_GUIDE.md](REFERENCE_GUIDE.md)). Everything marked *this game* belongs to this unofficial
+fourth *Kalibrierungsanlage* only. The story is in [STORY.md](STORY.md) (spoilers).
 
-The trio's shape and colour language is designed as one system:
+The cast's shape and colour language is designed as one system:
 
-| | Shape | Light colour | Height (rig units, 1 m = 400) | Role in a scene |
+| | Shape | Light colour | Height | Role in a scene |
 | --- | --- | --- | --- | --- |
-| **V-TGM** | circle | red | ≈ 475 in the game (1.19 m; sheet 380, drawn at 1.25×) | the one who notices |
-| **ICH** | rectangle on a triangle | amber | ≈ 690 (1.73 m incl. hat, design A) | the one who is sure |
-| **R-3MI** | tall vertical line, egg on top | green | ≈ 880 (2.2 m) | the one who suffers |
+| **V-TGM** | sphere | red | 1.2 m | the one who notices |
+| **ICH** | cone under a hood | amber | 1.7 m (with the hat) | the one who asks |
+| **R-3MI** | tall vertical line, egg on top | green | 2.2 m | the one it happens to |
+| **T-R0LL1** | box on wheels | pale blue | 1.05 m | the one with the form |
 
-Red, amber, green: the three of them standing in a row are a traffic light. Nobody in the game ever
+Red, amber, green: the three friends standing in a row are a traffic light. Nobody in the game ever
 mentions it.
 
 ---
@@ -25,28 +26,28 @@ mentions it.
 - Bone-white chest shield, graphite ribbed waist with navy ribs, green slot light on the lower chest,
   toward the front (in front of the centre seam).
 - Graphite limbs, bone-white thigh plates, dark joint discs.
-- **Handedness (canon portrait faces left, three-quarter turned toward the viewer):** his **left** arm
-  carries the asymmetric details: a big stepped black shoulder disk with a green ring on its end cap,
-  and a green-ringed elbow. In the facing-left view that arm is the near one and hangs on the **back**
-  side of the body, directly under the tank; the plain right arm hangs at the chest's front edge, half
-  hidden. When he faces right the details stay on his left arm (now the far one).
+- **Handedness:** his **left** arm carries the asymmetric details: a big stepped black shoulder disk
+  with a green ring on its end cap, and a green-ringed elbow. (The canon portrait faces left, three-quarter
+  turned toward the viewer, so there that arm is the near one and hangs on the back side of the body,
+  directly under the tank.) His right arm is plain.
 - Green tank backpack, high on his back (top at mid-head height, bottom at the shoulder disk), leaning
   back about 10°; glint on its front side. Exactly **three hoses**: a round hoop from a port on the
   crown to a junction just behind the head, a second hoop from there to the tank-top socket, and a
   bright, fluid-filled green hose from the tank's back-bottom corner that bows out behind his left
   upper arm and plugs into the back of his left elbow.
-- Adaptation: proportions follow the portrait; in the placeholder rig the shins are slightly longer and the
-  torso slightly long (see STATUS.md §4), to be settled in the authored redraw.
-  Rendering is clean cartoon cel shading instead of the portrait's painterly airbrush.
+- Adaptation: the 3D model follows the portrait's proportions and materials (bone-white shell, graphite
+  limbs, glass tank). Remaining differences are listed in STATUS.md.
 
 ### Personality and dialogue tone
 - *Canon*: speaks **German**, cheerful, chatty, optimistic, a bit obsessive about numbers, proud of tiny wins.
   Greets with „Hiii!". Personifies objects („Terminals haben Gefühle. Schlechte meistens.").
-- *Spin-off*: he **hates flying**. His optimism keeps trying to start and keeps stalling, like an engine.
-  He is tall, the seat is not, and he takes it personally. Under stress his jokes get drier and more
-  absurd, never mean. He wants one thing: to sleep through all of this.
-- Lines are short, spoken, a little breathless. Exclamation marks are earned, not default.
-- Sample: „Das ist kein Sitz. Das ist ein Vorschlag für einen Sitz."
+- *This game*: he is **terrified of flying** and has told V-TGM for five years that he loves it. The more
+  nervous he is, the louder his enthusiasm gets. On every flight he secretly dissolves sleeping tablets in
+  his tank, one per flight hour, and sleeps from the gate to the gate. He is tall, the seat is not, and he
+  takes it personally, but never for long.
+- Lines are whole sentences, spoken fast, with single words stressed in CAPITALS (as in KA-III). He counts
+  things, and he is proud of having counted them.
+- Sample: „Dieser Sitz ist für jemanden gebaut, der an der Hüfte aufhört."
 
 ### Typical gestures
 - Hunches, ducks, protects his head with one hand (ceilings are his enemy).
@@ -66,7 +67,7 @@ mentions it.
 | --- | --- | --- |
 | happy | upward arc, glow up | bounce on the toes, arms open |
 | curious | wide ring, iris drifts toward target | leans in, head tilts |
-| anxious (spin-off) | iris shrinks, rapid micro-saccades, flicker | shoulders up, hands together, knees close |
+| anxious (this game) | iris shrinks, rapid micro-saccades, flicker | shoulders up, hands together, knees close |
 | annoyed | flat slit | arms crossed, one foot taps |
 | panic | ring oversized, shake | full-body flinch, hands to head |
 | sleepy / standby | lids close slowly, glow dims to dark, chest light blinks slowly | head sinks, limbs go slack in stages |
@@ -94,10 +95,12 @@ mentions it.
   Corrects people. (In KA-II she speaks German only to annoy R-3MI; **in this game she always speaks
   English, with German subtitles**: team decision.)
 - The team calls her **„Amy"** informally. In the game she is only ever V-TGM (designations only).
-- *Spin-off*: she is the only competent passenger on Flight 303, and ICH is her personal test of patience.
-  Her sarcasm escalates in clean steps: correction → one-word answer → eye-roll → facepalm → silence.
-  With R-3MI she stays dry but kind; she is the one who says good night.
-- Sample: *"It's written on his face. In font size nine hundred."* / „Es steht ihm im Gesicht. In Schriftgröße neunhundert."
+- *This game*: she leads the investigation. She says what she sees, numbers her facts, and is never wrong
+  about a fact. She is wrong about R-3MI only because one fact was kept from her, and because he is the
+  one subject on which she cannot be objective. She would rather investigate than say that she is worried.
+  Her kindness shows about once per chapter, in a plain sentence, and then she goes back to work.
+- Her lines are short, exact, **complete sentences**. No one-word verdicts.
+- Sample: *"I count them every time. That is why it is always eight."* / „Ich zähle sie jedes Mal. Deshalb sind es immer acht."
 
 ### Typical gestures
 - The **eye-roll**: the iris arcs up and over the top of the socket and back down. Her signature.
@@ -131,60 +134,85 @@ mentions it.
 
 ---
 
-## ICH (new, spin-off only)
+## ICH
 
-### Visual design (chosen direction A, "Das Namensschild"; see [ICH_DESIGN_DIRECTIONS.md](ICH_DESIGN_DIRECTIONS.md))
-- Head: a wide landscape **faceplate** (≈ 1.6 : 1) in an ochre/brass bezel with rivets, dark glass, and
-  the word **ICH** in huge glowing amber block letters. No eyes, no mouth, nothing else, ever.
-- A tiny fedora perched on the top edge of the plate. It is too small for him. He does not know.
-- Torso: a trench-coat chassis in ochre plating with lapels, belt and a flared coat skirt that swings.
-- Limbs: thin navy tubes with ball joints; **big white cartoon gloves** (his face is his hands);
-  large polished brown shoes.
-- Props: brass magnifying glass (lives in the coat), a notebook ("Fallakte").
+### Who ICH is (*canon*)
+The player, and the same person as in KA-III: at the desk in Chapter 0 of that game the player signs in as
+"ICH" (*„ANGEMELDET ALS: ICH. VERWECHSLUNGSGEFAHR: KEINE."*). KA-III draws the player as "a small hooded figure
+in a long ochre coat with a dim amber lamp on the chest strap. Their identity is deliberately unknown – the
+face stays in the shadow of the hood." That rule holds here too.
+
+The earlier prototype of this game had a different ICH, a detective robot with the word on a faceplate
+(see [ICH_DESIGN_DIRECTIONS.md](ICH_DESIGN_DIRECTIONS.md)). That design is retired. What survives of it is
+the detective outfit.
+
+### Visual design
+- A person in a **long ochre coat** with the **hood up**. Under the hood there is only shadow: no face, no
+  eyes, no mouth, in any shot, ever.
+- A dark chest strap with a small **amber lamp**, a small pack on the back, dark gloves, dark trousers, boots.
+- *This game*, from the end of Chapter 0: the **Junior-Detektiv-Set** from the on-board shop, a detective
+  hat that is too small and sits on top of the hood, and a toy **magnifying glass** with a brass rim and a
+  green handle (the one in the logo).
+- In the pocket: a boarding pass with the name ICH, and an empty tin labelled PFEFFERMINZ.
 
 ### Personality and dialogue tone
-- Takes detective work absolutely seriously; has done almost none of it.
-- Confident, pompous, formal German, slightly old-fashioned vocabulary, likes the word „zwingend".
-- Draws enormous conclusions from trivia. Delivers them with a dramatic pause and a pose.
-- Not a joker: he never knows he's being funny. When a line lands, he takes it as respect.
-- Occasionally right by accident, and then talks himself out of it.
-- Always refers to himself as ICH, which in German is also just "I". This produces grammar that is both
-  correct and absurd: „ICH bin ICH." He finds this perfectly normal.
-- Sample: „Der Kaffee bewegt sich nicht. Kein Wackeln. Keine Welle. Daraus folgt zwingend: Dieser Pilot ist ein Genie."
+- A friend of the two robots, and the only passenger on Flight 303 who knows what actually happened.
+- Calm, practical, dry. Speaks German like a normal person, in whole sentences, and says „du" to R-3MI and
+  V-TGM. Asks the obvious question when nobody else does.
+- Not an incompetent detective: a reluctant one, who is trying to keep a promise and prove the truth at
+  the same time.
+- When ICH examines something, the text is ICH's own observation in the first person. Short narration
+  captions look back on the night with a light detective tone that always lands on something honest.
+- Sample: „Die Dose wanderte in meine Manteltasche. Da war noch Platz, gleich neben meinem schlechten Gefühl."
 
 ### Typical gestures
-- The Pose: weight on one leg, coat flared, magnifier raised, faceplate turned to the camera.
-- Raised index finger for „Aha!", followed by a pause in which nothing happens.
-- Chin-stroke on a face that has no chin (he strokes the bottom edge of the plate).
-- Peering through the magnifier: the lens enlarges **ICH** and fills it.
-- Tipping the hat; adjusting the hat after any failure („Beabsichtigt.").
-- Nervous: fingers drum on the plate edge, knees knock, the letters flicker like a cheap neon sign.
+- All acting is posture, hands, the tilt of the hood, and the lamp. The hood turns toward whoever speaks.
+- Hands in the coat pockets when things get awkward (one of them is holding the tin).
+- Leaning in with the magnifier; straightening up slowly when the result is worse than expected.
+- Pushing the little hat back into place after anything goes wrong.
 
 ### Movement characteristics
-- Pompous strut: high knee lift, chest out, a held "float" at the top of each step, toes pointed,
-  arms swinging stiffly with the magnifier hand leading.
-- The faceplate stays level and **turned toward the camera** as much as anatomy allows:
-  he walks sideways but performs forwards.
-- Sneak mode: tiptoe with exaggerated knee bends (used when stepping over R-3MI's legs).
-- Falls are big and long: he windmills, hops, loses the hat, and lands flat. Then gets up with dignity.
+- An ordinary, unhurried walk; the coat swings a beat late, the pack bobs.
+- Sits like somebody who is used to waiting.
+- Falls properly when the script calls for it (R-3MI's legs), gets up, and checks the hat first.
 
-### Emotional reactions (all body; the face never changes)
-| Emotion | Faceplate | Body |
+### Emotional reactions (all body; there is no face)
+| Emotion | Lamp | Body |
 | --- | --- | --- |
-| proud | letters a touch brighter | chest out, chin (plate) up, hands on hips |
-| deducing | steady | crouch, magnifier, slow lean, then snap upright |
-| nervous | letters flicker | hunch, hands wring, plate tilts down, knees knock |
-| offended | steady | rigid, plate tilts back, one finger raised |
-| embarrassed | hat pulled down over one corner of the plate | shrinks, shuffles |
-| shocked | letters flash once | whole body jolts up, hat pops off, coat flares |
+| neutral | steady, dim | upright, hands loose |
+| attentive | a touch brighter | hood tilts toward the speaker, slight lean |
+| uneasy | flickers once | hands into the pockets, shoulders up |
+| startled | flares | whole body jolts, hat jumps |
+| resigned | dim | shoulders drop, hood sinks |
 
 ### Animation requirements
-- Idle (pompous breathing, fidgets), strut walk, sneak walk, talk accent, the Pose, Aha!, chin-stroke,
-  magnifier peek, examine (lean in + magnify), hat tip, nervous loop, shocked, the **overhead-bin avalanche**,
-  the **trip over R-3MI's legs**, the dignified recovery, sitting with hat over plate.
-- Secondary motion: coat skirt (spring chain), hat (spring, can detach as a free body).
-- The letters are drawn as vector shapes, never mirrored, never scaled below legibility, never covered for
-  more than a moment (the hat-over-face gag covers one corner, not the word).
+- Idle, walk, talk accent, listen, hands-in-pockets, examine (lean in with the magnifier, low and high),
+  take/put away an object, sit down, doze, wake with a start, the fall over R-3MI's legs, put on the hat.
+- Secondary motion: coat hem (spring), hood tip, pack, hat (spring, can come off).
+
+---
+
+## T-R0LL1 (*this game*, new)
+
+### Who it is
+The cabin crew of Flight 303: an autonomous service trolley. A machine of the airline, not a unit of the
+facility, and nobody's stand-in. The name is a proposal.
+
+### Visual design
+- A narrow airline service trolley, brushed aluminium with rounded corners and rubber bumpers, on four
+  small wheels. On top: a coffee pot in a holder, a stack of paper cups, a tray of forms and a stamp.
+- A small display on the front, pale blue, with two dots and a line: its whole face.
+- A beacon on a short stalk that lights when it speaks. Drawers that slide out on their own.
+
+### Personality and dialogue tone
+- Polite, literal, tireless. Speaks German in the language of service and regulations.
+- Has a form for everything, in triplicate. Looks things up before answering.
+- Never lies and never volunteers anything. Every one of its sentences is true.
+- Sample: „Einen Moment, bitte. … ‚Todesfall' steht heute leider nicht auf der Karte. Darf es stattdessen ein Tomatensaft sein?"
+
+### Movement
+- Rolls in straight lines, stops exactly, backs up to try again. Tilts forward a little when it "bows".
+- When something is in its way it bumps into it, apologises, and bumps into it again.
 
 ---
 
@@ -192,33 +220,32 @@ mentions it.
 
 - **R-3MI ↔ V-TGM** (*canon*): an old double act. He talks, she edits. She teases him but protects him; he
   complains about her but relies on her. They use designations only, and they never explain their
-  relationship to anyone.
-- **ICH → R-3MI**: ICH treats R-3MI as a witness, then (later chapters) as a victim. R-3MI is
-  polite to ICH and immediately gives him a cheerful „Hiii, ICH!", which ICH files as suspicious.
-- **ICH → V-TGM**: ICH thinks she is his assistant. She is not. He keeps giving her tasks; she keeps
-  not doing them. Her deadpan is the comic straight line under his theatrics.
-- **V-TGM → ICH**: exasperation with a fuse that gets shorter each scene, but also a hint of curiosity,
-  because occasionally he is right and she is the only one who notices.
+  relationship to anyone. *This game* is about the one thing he never told her.
+- **ICH ↔ R-3MI**: friends since KA-III. R-3MI trusts ICH with his secret and with his tin, which is the
+  whole problem.
+- **ICH ↔ V-TGM**: mutual respect. She gives the orders, ICH does the looking. She would believe almost
+  anything ICH told her, except that R-3MI kept something from her for five years.
+- **T-R0LL1 ↔ everybody**: a customer is a customer.
 
 ## Things that must NEVER change
 
 **R-3MI**
 - One green eye. Tall. Egg helmet. Green tank backpack. Speaks German.
 - The ringed shoulder disk, the ringed elbow and the fluid hose belong to his **left** arm, under the
-  tank (never mirrored onto the right arm). In the facing-left (canon) view they are never on the front edge of
-  the chest; facing right, his left arm is the far one, so they are on the far arm.
+  tank (never mirrored onto the right arm).
 - Uses only V-TGM's designation. Never cruel.
 
 **V-TGM**
 - One red eye. Sphere body. Short. Red tank backpack. Speaks English (with German subtitle).
-- Uses only R-3MI's designation. Never stupid, never panicked without reason.
+- Uses only R-3MI's designation. Never stupid, never careless with a fact.
 
 **ICH**
-- The word **ICH** on the faceplate, always readable, always the same word, never mirrored.
-- No eyes, no mouth, no face, ever; all acting is in the body, hands, hat and light.
-- Confidently incompetent, never deliberately funny, never malicious.
+- Hood up, face in shadow, identity unknown. Ochre coat, amber lamp.
+- Never a fool and never a liar. ICH keeps things back only because of the promise, and the player always
+  knows what ICH knows.
 
 **Everyone**
-- This is a loving, absurd spin-off. Canon characters stay recognisably themselves; only the situation is
-  absurd. No horror, no actual murder, nobody humiliated for real.
-- Nobody in the dialogue states that the plane is on the ground (see the spoiler file).
+- This is a loving, absurd side story. The characters stay recognisably themselves; only the situation is
+  absurd. No horror, no actual death, nobody humiliated for real.
+- Nobody says that the plane is on the ground, and nobody but an assuming passenger says that it is
+  flying (see [STORY.md](STORY.md)).

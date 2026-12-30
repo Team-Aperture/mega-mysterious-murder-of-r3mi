@@ -92,7 +92,7 @@ Developer routes: `?dev=sheet&c=<id>` (raw rig sheet), `?dev=pose&c=<id>&clip=<c
 | `src/story` | Chapter flow, cutscenes (deterministic sequences), clues, title |
 | `src/game`, `src/ui`, `src/audio` | Game loop and input, DOM UI, synthesised audio |
 | `src/lab` | The Animation Lab |
-| `docs` | Creative direction, character bible, ICH design directions, animation pipeline and risks, status, reference guide; `SPOILERS_TEAM_ONLY.md` is for the team only |
+| `docs` | Creative direction, character bible, ICH design directions, animation pipeline and risks, status, reference guide; `STORY.md` and `SCRIPT_KAPITEL0.md` are for the team only (spoilers) |
 
 ## Credits
 

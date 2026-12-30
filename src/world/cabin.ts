@@ -8,7 +8,7 @@ import { CABIN, READING_LIGHTS, ROWS, ROW_PITCH, SEAT_FLOOR, rowX } from './layo
 /**
  * Flight 303 at night: layers, props, lights and background life.
  *
- * Fair-play note (team only, see docs/SPOILERS_TEAM_ONLY.md): everything here is consistent with
+ * Fair-play note (team only, see docs/STORY.md): everything here is consistent with
  * a plane standing on the ground. Rain runs straight down the windows, the lights outside sit on
  * the horizon and do not move (except one slow vehicle), the seatbelt signs never go off, and the
  * route screen never finishes loading.

@@ -37,6 +37,8 @@ export const X = {
 export const ICH_Z = -0.14;
 /** Where ICH walks while investigating: on the camera's side of the aisle, clear of V-TGM on her seat. */
 export const INV_Z = 0.12;
+/** How far toward the backrest V-TGM stands on her seat, so that her hands reach its top. */
+export const PEEK_DX = 0.11;
 
 /** R-3MI sits turned toward the aisle and the front, like in his portrait. */
 export const R3MI_SIDE = -35;
@@ -102,7 +104,7 @@ export function arrange(g: Game, phase: Phase, props: Props): void {
   // V-TGM
   if (after('investigate')) {
     // standing on her seat, looking over the backrest
-    vtgm.place(PLACES.vtgm.x, PLACES.vtgm.z, 90);
+    vtgm.place(PLACES.vtgm.x + PEEK_DX, PLACES.vtgm.z, 90);
     vtgm.y = SEAT.panY;
     act(vtgm, 'peek', { fade: 0 });
   } else if (after('report')) seat(vtgm, 'vtgm', 'sit');

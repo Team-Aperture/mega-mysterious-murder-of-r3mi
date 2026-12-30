@@ -8,7 +8,7 @@ import type { Hud } from '../../ui/hud';
 import { endScreen, logoUrl } from '../../ui/menus';
 import { counted } from './casefile';
 import { K0, type Say } from './lines';
-import { act, arrange, ICH_Z, INV_Z, makeProps, R3MI_SIDE, show, X, type CabinX, type Props } from './stage';
+import { act, arrange, ICH_Z, INV_Z, makeProps, PEEK_DX, R3MI_SIDE, show, X, type CabinX, type Props } from './stage';
 
 /**
  * Kapitel 0 · Boarding abgeschlossen.
@@ -227,9 +227,10 @@ async function meet(c: Ctx): Promise<void> {
     act(vtgm, 'hop', { fade: 0.08 });
     g.audio.sfx('servo', { gain: 0.6 });
     await g.wait(0.2);
-    await g.tween(vtgm, { z: PLACES.vtgm.z, x: PLACES.vtgm.x }, 0.5, 'sineInOut');
-    g.audio.sfx('thud', { gain: 0.5 });
+    await g.tween(vtgm, { z: PLACES.vtgm.z, x: PLACES.vtgm.x }, 0.35, 'sineInOut');
     act(vtgm, 'sit', { fade: 0.15 });
+    await g.wait(0.2);
+    g.audio.sfx('thud', { gain: 0.5 });
     await g.wait(0.4);
     await g.say(L.seat.thirteen, { shot: onV, mood: 'deadpan' });
     // R-3MI makes room, and the overhead bin makes a point
@@ -433,9 +434,10 @@ async function secret(c: Ctx): Promise<void> {
     await g.walk(vtgm, PLACES.vtgm.x + 0.02, { speed: 0.7, face: -90 });
     act(vtgm, 'hop', { fade: 0.08 });
     await g.wait(0.2);
-    await g.tween(vtgm, { z: PLACES.vtgm.z, x: PLACES.vtgm.x }, 0.5);
-    g.audio.sfx('thud', { gain: 0.5 });
+    await g.tween(vtgm, { z: PLACES.vtgm.z, x: PLACES.vtgm.x }, 0.35);
     act(vtgm, 'sit', { fade: 0.15 });
+    await g.wait(0.2);
+    g.audio.sfx('thud', { gain: 0.5 });
     // ICH sits down
     ich.face(-90);
     await g.tween(ich, { x: PLACES.ich.x, z: PLACES.ich.z }, 0.6);
@@ -506,7 +508,7 @@ async function report(c: Ctx): Promise<void> {
     lookAt(vtgm, null);
     act(vtgm, 'hop', { fade: 0.08 });
     vtgm.face(90);
-    await g.tween(vtgm, { y: SEAT.panY }, 0.45, 'sineOut');
+    await g.tween(vtgm, { y: SEAT.panY, x: PLACES.vtgm.x + PEEK_DX }, 0.45, 'sineOut');
     act(vtgm, 'peek', { fade: 0.2 });
     lookAt(vtgm, r3mi);
     vtgm.express('curious');

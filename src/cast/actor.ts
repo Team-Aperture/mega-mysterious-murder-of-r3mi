@@ -78,6 +78,12 @@ export interface CharacterDef {
   build(rig: Rig): CharacterParts;
   /** Clip played by `idle()`. */
   idleClip?: string;
+  /**
+   * One-shot gestures that are pure offsets from the standing pose. While the character is in
+   * another loop (sitting, leaning on a backrest), `once()` lays them over that loop instead of
+   * replacing it, so nobody stands up inside a seat to roll an eye.
+   */
+  overlays?: string[];
   /** Radius of the contact shadow on the floor. */
   footprint?: number;
 }
@@ -210,6 +216,10 @@ export class Actor {
   /** Plays a one-shot clip and then returns to whatever loop the actor was in. */
   once(name: string, fade = 0.2, then?: () => void): void {
     const home = this.home;
+    if (home !== (this.def.idleClip ?? 'idle') && this.def.overlays?.includes(name)) {
+      void this.anim.play(name, { layer: 'act', additive: true, fade: Math.min(fade, 0.15), onEnd: then });
+      return;
+    }
     void this.anim.play(name, { fade, onEnd: () => { void this.anim.play(home, { fade: 0.3 }); then?.(); } });
   }
 

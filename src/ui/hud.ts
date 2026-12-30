@@ -24,11 +24,13 @@ export class Hud {
     this.pocketBtn.addEventListener('click', (e) => { e.stopPropagation(); this.onPocket?.(); });
     this.menuBtn.addEventListener('click', (e) => { e.stopPropagation(); this.onMenu?.(); });
     addEventListener('keydown', (e) => {
-      if (!g.control || g.busy || document.querySelector('.overlay')) return;
+      if (document.querySelector('.overlay, .title')) return;
       const k = e.key.toLowerCase();
+      // the pause menu is available at any time, also in the middle of a scene
+      if (k === 'escape') { this.onMenu?.(); return; }
+      if (!g.control || g.busy) return;
       if (k === 'f' && !this.fileBtn.hidden) this.openFile();
       else if (k === 'm' && !this.pocketBtn.hidden) this.onPocket?.();
-      else if (k === 'escape') this.onMenu?.();
     });
   }
 

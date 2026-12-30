@@ -313,6 +313,45 @@ function build(rig: Rig): CharacterParts {
 /** A slight stoop: he never quite stands at full height indoors. */
 const STOOP = { 'chest.rx': 5, 'neck.rx': 4, 'head.rx': 3, 'armL.rz': 7, 'armR.rz': -7, 'foreL.rx': -8, 'foreR.rx': -8, 'fingersL.rx': -18, 'fingersR.rx': -18 };
 
+/** Seated on an airline cushion: how far the pelvis comes down from standing. */
+const SIT_Y = -0.385;
+/** Everything dark (the tablets switch off every light he has). */
+const DARK = { '@eye.dim': 0, '@led.chest': 0, '@led.shoulder': 0, '@led.elbow': 0, '@led.fluidHose': 0.3 };
+/** The cap of his tank, in chest space (where a hand has to go to drop something in). */
+const CAP: [number, number, number] = [0.0, 0.715, -0.3];
+/** Where his right hand holds the tin, in chest space. */
+const TIN: [number, number, number] = [-0.03, 0.06, 0.3];
+const armGoal = (side: 'L' | 'R', p: [number, number, number], space = 1, w = 1): Record<string, number> => ({
+  [`@ik.arm${side}`]: w, [`@arm${side}.x`]: p[0], [`@arm${side}.y`]: p[1], [`@arm${side}.z`]: p[2], [`@arm${side}.space`]: space,
+});
+
+// seated, facing the front, perched on the front edge because the tank is in the way
+const SIT_JAM = {
+  'pelvis.y': SIT_Y, 'pelvis.z': 0.11, 'chest.rx': 13, 'neck.rx': -4, 'head.rx': -8,
+  '@footL.z': 0.4, '@footR.z': 0.37, '@footL.x': 0.02, '@footR.x': -0.02,
+  ...armGoal('L', [0.15, 0.665, 0.5], 0), ...armGoal('R', [-0.15, 0.665, 0.47], 0), 'handL.rx': -62, 'handR.rx': -62, 'fingersL.rx': -30, 'fingersR.rx': -30,
+};
+// knees up to the chin, feet on the edge of the cushion
+const SIT_KNEES = {
+  'pelvis.y': SIT_Y, 'pelvis.z': 0.02, 'chest.rx': 22, 'neck.rx': -6, 'head.rx': -14,
+  '@footL.y': 0.48, '@footR.y': 0.48, '@footL.z': 0.27, '@footR.z': 0.27, '@footL.x': -0.03, '@footR.x': 0.03, '@footL.rx': 14, '@footR.rx': 14,
+  ...armGoal('L', [0.1, 0.83, 0.43], 0), ...armGoal('R', [-0.1, 0.83, 0.43], 0), 'handL.rx': -40, 'handR.rx': -40, 'handL.rz': -50, 'handR.rz': 50, 'fingersL.rx': -40, 'fingersR.rx': -40,
+};
+// sideways on the seat, legs out in the aisle, left arm over the backrest
+const SIT_SIDE = {
+  'pelvis.y': SIT_Y, 'pelvis.z': -0.02, 'pelvis.rx': -4, 'chest.rx': 4, 'chest.rz': -4, 'neck.rx': 2, 'head.rx': 2,
+  '@footL.z': 0.7, '@footL.x': 0.02, '@footL.rx': -8, '@footR.z': 0.5, '@footR.x': -0.02,
+  ...armGoal('L', [0.19, 0.69, 0.4], 0), 'handL.rx': -8, 'fingersL.rx': -24,
+  ...armGoal('R', [-0.19, 0.69, 0.33], 0), 'handR.rx': -8, 'fingersR.rx': -22,
+};
+// asleep: slumped against the backrest, head tipped onto it, everything slack
+const SLEEP = {
+  ...SIT_SIDE, 'pelvis.z': 0.02, 'chest.rx': 9, 'chest.rz': -13, 'chest.ry': 6, 'neck.rx': 8, 'neck.rz': -8, 'head.rx': 16, 'head.rz': -18, 'head.ry': 10,
+  ...armGoal('L', [0.22, 0.66, 0.34], 0), 'handL.rx': 8, 'fingersL.rx': -8,
+  ...armGoal('R', [-0.2, 0.67, 0.3], 0), 'handR.rx': 6, 'fingersR.rx': -6,
+  '@footL.z': 0.74, '@footL.rx': -16, '@footR.z': 0.56, '@footR.rx': -6,
+};
+
 const CLIPS: ClipDef[] = [
   blocked('idle', 4.2, [
     [0, { ...STOOP, 'pelvis.y': 0 }, 'sineInOut'],
@@ -320,6 +359,114 @@ const CLIPS: ClipDef[] = [
     [4.2, { ...STOOP, 'pelvis.y': 0 }],
   ], { loop: true }),
   blocked('tpose', 1, [[0, {}], [1, {}]], { loop: true }),
+
+  // a spoken accent, played additively on top of whatever he is doing
+  blocked('talk', 0.9, [
+    [0, { 'head.rx': 0, 'head.rz': 0, 'chest.rx': 0, 'armR.rx': 0, 'foreR.rx': 0 }, 'sineOut'],
+    [0.22, { 'head.rx': -5, 'head.rz': 4, 'chest.rx': -1.5, 'armR.rx': -9, 'foreR.rx': -16 }, 'sineInOut'],
+    [0.5, { 'head.rx': 3, 'head.rz': -2, 'chest.rx': 1, 'armR.rx': -5, 'foreR.rx': -8 }, 'sineInOut'],
+    [0.9, { 'head.rx': 0, 'head.rz': 0, 'chest.rx': 0, 'armR.rx': 0, 'foreR.rx': 0 }],
+  ]),
+  // „Hiii!": the big wave
+  blocked('wave', 1.9, [
+    [0, { ...STOOP }, 'backOut'],
+    [0.32, { ...STOOP, 'pelvis.y': 0.02, 'chest.rx': -3, 'chest.rz': 4, 'head.rx': -8, 'head.rz': 8, 'armR.rz': -152, 'armR.rx': -14, 'foreR.rx': -18, 'foreR.rz': 22, 'fingersR.rx': 4, 'armL.rz': 22, 'foreL.rx': -28 }, 'sineInOut'],
+    [0.56, { 'foreR.rz': -26, 'head.rz': 4 }, 'sineInOut'],
+    [0.8, { 'foreR.rz': 24, 'head.rz': 8 }, 'sineInOut'],
+    [1.04, { 'foreR.rz': -24, 'head.rz': 5 }, 'sineInOut'],
+    [1.28, { 'foreR.rz': 16, 'head.rz': 6, 'pelvis.y': 0.02, 'chest.rx': -3, 'chest.rz': 4, 'head.rx': -8, 'armR.rz': -152, 'armR.rx': -14, 'foreR.rx': -18, 'fingersR.rx': 4, 'armL.rz': 22, 'foreL.rx': -28 }, 'sineInOut'],
+    [1.9, { ...STOOP, 'pelvis.y': 0, 'head.rz': 0, 'chest.rz': 0, 'armR.rx': 0, 'foreR.rz': 0 }],
+  ]),
+  // nervous: fingertips tapping together in front of the chest
+  blocked('fidget', 1.2, [
+    [0, { ...STOOP, 'chest.rx': 8, 'head.rx': 6, ...armGoal('L', [0.05, 0.03, 0.27]), ...armGoal('R', [-0.05, 0.03, 0.27]), 'handL.rz': -30, 'handR.rz': 30, 'fingersL.rx': -32, 'fingersR.rx': -32 }, 'sineInOut'],
+    [0.3, { ...armGoal('L', [0.018, 0.03, 0.27]), ...armGoal('R', [-0.018, 0.03, 0.27]) }, 'sineInOut'],
+    [0.6, { ...armGoal('L', [0.05, 0.035, 0.27]), ...armGoal('R', [-0.05, 0.035, 0.27]) }, 'sineInOut'],
+    [0.9, { ...armGoal('L', [0.018, 0.03, 0.27]), ...armGoal('R', [-0.018, 0.03, 0.27]) }, 'sineInOut'],
+    [1.2, { ...armGoal('L', [0.05, 0.03, 0.27]), ...armGoal('R', [-0.05, 0.03, 0.27]) }],
+  ], { loop: true }),
+  // proud and loud: „Ich LIEBE Fliegen."
+  blocked('boast', 1.6, [
+    [0, { ...STOOP }, 'backOut'],
+    [0.35, { 'chest.rx': -6, 'neck.rx': -4, 'head.rx': -8, 'armL.rz': 58, 'armR.rz': -58, 'armL.rx': -20, 'armR.rx': -20, 'foreL.rx': -40, 'foreR.rx': -40, 'fingersL.rx': 2, 'fingersR.rx': 2, 'pelvis.y': 0.015 }, 'sineInOut'],
+    [1.1, { 'chest.rx': -5, 'head.rx': -6, 'armL.rz': 54, 'armR.rz': -54, 'armL.rx': -20, 'armR.rx': -20, 'foreL.rx': -44, 'foreR.rx': -44, 'pelvis.y': 0.01 }, 'sineInOut'],
+    [1.6, { ...STOOP, 'neck.rx': 4, 'armL.rx': 0, 'armR.rx': 0, 'pelvis.y': 0 }],
+  ]),
+  // squeezing against the seats to let somebody pass, and meeting the overhead bin
+  blocked('duck', 2.6, [
+    [0, { ...STOOP, 'pelvis.y': 0 }, 'sineInOut'],
+    [0.5, { 'pelvis.y': -0.06, 'chest.rx': 12, 'neck.rx': 6, 'head.rx': 8, 'armL.rz': 3, 'armR.rz': -3, 'foreL.rx': -30, 'foreR.rx': -30 }, 'in'],
+    [0.86, { 'pelvis.y': 0.03, 'chest.rx': 2, 'neck.rx': -2, 'head.rx': -6 }, 'out'],
+    [0.94, { 'pelvis.y': -0.07, 'chest.rx': 14, 'neck.rx': 12, 'head.rx': 16, 'head.rz': 6 }, 'sineInOut'],
+    [1.3, { 'pelvis.y': -0.1, 'chest.rx': 15, 'neck.rx': 9, 'head.rx': 10, 'head.rz': -5, ...armGoal('R', [-0.05, 0.3, 0.14], 2, 1), 'fingersR.rx': -10 }, 'sineInOut'],
+    [2.0, { 'pelvis.y': -0.1, 'chest.rx': 15, 'neck.rx': 9, 'head.rx': 10, 'head.rz': 4, ...armGoal('R', [-0.05, 0.3, 0.14], 2, 1) }, 'sineInOut'],
+    [2.6, { 'pelvis.y': -0.09, 'chest.rx': 14, 'neck.rx': 8, 'head.rx': 8, 'head.rz': 0, ...armGoal('R', [-0.05, 0.3, 0.14], 2, 0) }],
+  ], { events: [{ t: 0.88, name: 'bonk' }] }),
+  blocked('ducked', 3, [
+    [0, { ...STOOP, 'pelvis.y': -0.09, 'chest.rx': 14, 'neck.rx': 8, 'head.rx': 8, 'foreL.rx': -30, 'foreR.rx': -30 }, 'sineInOut'],
+    [1.5, { ...STOOP, 'pelvis.y': -0.095, 'chest.rx': 15, 'neck.rx': 8, 'head.rx': 7, 'foreL.rx': -32, 'foreR.rx': -32 }, 'sineInOut'],
+    [3, { ...STOOP, 'pelvis.y': -0.09, 'chest.rx': 14, 'neck.rx': 8, 'head.rx': 8, 'foreL.rx': -30, 'foreR.rx': -30 }],
+  ], { loop: true }),
+  // a jolt, played additively (his knees meet a backrest)
+  blocked('flinch', 0.7, [
+    [0, { 'chest.rx': 0, 'head.rx': 0, 'armL.rz': 0, 'armR.rz': 0, 'pelvis.y': 0 }, 'out'],
+    [0.09, { 'chest.rx': -12, 'head.rx': -16, 'armL.rz': 30, 'armR.rz': -30, 'pelvis.y': 0.03 }, 'sineInOut'],
+    [0.3, { 'chest.rx': 4, 'head.rx': 6, 'armL.rz': 8, 'armR.rz': -8, 'pelvis.y': -0.005 }, 'sineInOut'],
+    [0.7, { 'chest.rx': 0, 'head.rx': 0, 'armL.rz': 0, 'armR.rz': 0, 'pelvis.y': 0 }],
+  ]),
+
+  blocked('sitJam', 3.4, [[0, SIT_JAM, 'sineInOut'], [1.7, { ...SIT_JAM, 'chest.rx': 14.5, 'head.rx': -7 }, 'sineInOut'], [3.4, SIT_JAM]], { loop: true }),
+  blocked('sitKnees', 3.4, [[0, SIT_KNEES, 'sineInOut'], [1.7, { ...SIT_KNEES, 'chest.rx': 23.5, 'head.rx': -13 }, 'sineInOut'], [3.4, SIT_KNEES]], { loop: true }),
+  blocked('sitSide', 4, [[0, SIT_SIDE, 'sineInOut'], [2, { ...SIT_SIDE, 'chest.rx': 5.2, 'pelvis.y': SIT_Y - 0.004, 'foreR.rx': -40 }, 'sineInOut'], [4, SIT_SIDE]], { loop: true }),
+  // seated, leaning over to whisper to whoever is behind him
+  blocked('sitLean', 4, [
+    [0, { ...SIT_SIDE, 'chest.ry': 26, 'chest.rz': -10, 'chest.rx': 8, 'neck.ry': 8 }, 'sineInOut'],
+    [2, { ...SIT_SIDE, 'chest.ry': 27, 'chest.rz': -11, 'chest.rx': 9, 'neck.ry': 8 }, 'sineInOut'],
+    [4, { ...SIT_SIDE, 'chest.ry': 26, 'chest.rz': -10, 'chest.rx': 8, 'neck.ry': 8 }],
+  ], { loop: true }),
+  // seated, the tin held up in the right hand
+  blocked('sitTin', 4, [
+    [0, { ...SIT_SIDE, 'chest.ry': 22, 'chest.rz': -8, ...armGoal('R', TIN), 'handR.rx': -50, 'fingersR.rx': -50 }, 'sineInOut'],
+    [2, { ...SIT_SIDE, 'chest.ry': 23, 'chest.rz': -8.5, ...armGoal('R', [TIN[0], TIN[1] + 0.012, TIN[2]]), 'handR.rx': -50, 'fingersR.rx': -50 }, 'sineInOut'],
+    [4, { ...SIT_SIDE, 'chest.ry': 22, 'chest.rz': -8, ...armGoal('R', TIN), 'handR.rx': -50, 'fingersR.rx': -50 }],
+  ], { loop: true }),
+  // one tablet: the left hand takes it from the tin and drops it into the tank over his shoulder
+  blocked('tablet', 0.62, [
+    [0, { ...SIT_SIDE, 'chest.ry': 8, ...armGoal('R', TIN), 'handR.rx': -50, 'fingersR.rx': -50, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }, 'sineInOut'],
+    [0.3, { 'chest.ry': 4, ...armGoal('L', [CAP[0] + 0.02, CAP[1] + 0.05, CAP[2] + 0.02]), 'fingersL.rx': -60, 'head.ry': 14 }, 'in'],
+    [0.4, { ...armGoal('L', CAP), 'fingersL.rx': -10, 'head.ry': 14 }, 'sineInOut'],
+    [0.62, { 'chest.ry': 8, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }],
+  ], { loop: true, events: [{ t: 0.41, name: 'plop' }] }),
+  // the lights go out one after the other, and he sinks against the backrest
+  blocked('powerDown', 5.4, [
+    [0, { ...SIT_SIDE, '@eye.dim': 1, '@led.chest': 1, '@led.shoulder': 1, '@led.elbow': 1, '@led.fluidHose': 1 }, 'sineInOut'],
+    [0.9, { 'chest.rx': 7, 'head.rx': 8, '@eye.dim': 0.75 }, 'sineInOut'],
+    [1.7, { 'chest.rx': 6, 'head.rx': 4, '@eye.dim': 0.9, '@led.chest': 1 }, 'in'],
+    [2.3, { 'chest.rx': 8, 'chest.rz': -8, 'head.rx': 12, 'head.rz': -8, '@eye.dim': 0, '@led.chest': 1 }, 'sineInOut'],
+    [3.0, { '@led.chest': 0, '@led.shoulder': 1, 'armR.rx': -40, 'foreR.rx': -30 }, 'sineInOut'],
+    [3.6, { '@led.shoulder': 0, '@led.elbow': 1 }, 'sineInOut'],
+    [4.2, { '@led.elbow': 0, '@led.fluidHose': 0.3 }, 'sineInOut'],
+    [5.4, { ...SLEEP, ...DARK }],
+  ], { events: [{ t: 2.3, name: 'off.eye' }, { t: 3.0, name: 'off.led' }, { t: 3.6, name: 'off.led' }, { t: 4.2, name: 'off.led' }] }),
+  blocked('sleep', 6, [
+    [0, { ...SLEEP, ...DARK }, 'sineInOut'],
+    [3, { ...SLEEP, ...DARK, 'chest.rx': 9.9, 'head.rx': 16.6 }, 'sineInOut'],
+    [6, { ...SLEEP, ...DARK }],
+  ], { loop: true }),
+  // his right arm slides off his knee and swings like a pendulum (played over `sleep`, right arm only)
+  blocked('armDrop', 2.2, [
+    [0, { '@ik.armR': 1, 'armR.rx': -30, 'armR.rz': -8, 'foreR.rx': -40, 'handR.rx': -40 }, 'in'],
+    [0.3, { '@ik.armR': 0, 'armR.rx': 16, 'armR.rz': -14, 'foreR.rx': -6, 'handR.rx': 10 }, 'sineInOut'],
+    [0.7, { 'armR.rx': -9, 'armR.rz': -12, 'foreR.rx': -14, 'handR.rx': 4 }, 'sineInOut'],
+    [1.1, { 'armR.rx': 8, 'armR.rz': -13, 'foreR.rx': -8, 'handR.rx': 8 }, 'sineInOut'],
+    [1.55, { 'armR.rx': -3, 'armR.rz': -12, 'foreR.rx': -10, 'handR.rx': 6 }, 'sineInOut'],
+    [2.2, { 'armR.rx': 2, 'armR.rz': -12, 'foreR.rx': -9, 'handR.rx': 6 }],
+  ], { events: [{ t: 0.3, name: 'clonk' }] }),
+  // the arm hanging where it dropped (keeps the end of `armDrop`)
+  blocked('armHang', 2, [
+    [0, { '@ik.armR': 0, 'armR.rx': 2, 'armR.rz': -12, 'foreR.rx': -9, 'handR.rx': 6 }],
+    [2, { '@ik.armR': 0, 'armR.rx': 2, 'armR.rz': -12, 'foreR.rx': -9, 'handR.rx': 6 }],
+  ], { loop: true }),
 ];
 
 export const R3MI: CharacterDef = {
@@ -329,8 +476,8 @@ export const R3MI: CharacterDef = {
   eyeHeight: 1.86,
   bones: R3MI_BONES,
   limbs: [
-    { name: 'legL', upper: 'legL', lower: 'shinL', end: 'footL', pole: [0.04, 0, 1] },
-    { name: 'legR', upper: 'legR', lower: 'shinR', end: 'footR', pole: [-0.04, 0, 1] },
+    { name: 'legL', upper: 'legL', lower: 'shinL', end: 'footL', pole: [0.04, 0.7, 1] },
+    { name: 'legR', upper: 'legR', lower: 'shinR', end: 'footR', pole: [-0.04, 0.7, 1] },
     { name: 'armL', upper: 'armL', lower: 'foreL', end: 'handL', pole: [0.35, 0, -1] },
     { name: 'armR', upper: 'armR', lower: 'foreR', end: 'handR', pole: [-0.35, 0, -1] },
   ],

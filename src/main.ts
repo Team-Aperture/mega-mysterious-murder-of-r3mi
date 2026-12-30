@@ -1,16 +1,20 @@
 import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/cinzel/900.css';
 import '@fontsource/special-elite/400.css';
 import './ui/base.css';
+import './ui/game.css';
 
 /**
  * Routes:
- *   (default)          the game
+ *   (default)          the game: title screen, then Kapitel 0
  *   ?dev=model&c=…     model viewer (see dev/viewer.ts)
  *   ?dev=set           cabin viewer (see dev/setViewer.ts)
+ *   ?q=low|mid|high    force a quality tier
+ *   ?speed=4           run the game clock faster (tests)
  * The 2D prototype of the first Chapter 0 lives on its own page: classic/
  */
 const params = new URLSearchParams(location.search);
@@ -36,7 +40,8 @@ async function boot(): Promise<void> {
     location.replace(`./classic/${location.search}`);
     return;
   }
-  ui.textContent = 'Der neue Flug 303 wird gerade gebaut.';
+  const { startGame } = await import('./play/boot');
+  await startGame(stageEl, ui, params);
 }
 
 boot().catch((err) => {

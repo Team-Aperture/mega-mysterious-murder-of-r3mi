@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Actor } from '../cast/actor';
 import { CAST } from '../cast/index';
+import { PITCH, SEAT } from '../set/layout';
 import { Stage, type QualitySetting } from '../three/stage';
 
 /**
@@ -16,6 +17,9 @@ import { Stage, type QualitySetting } from '../three/stage';
  *   &look=1,1.5,2                     world point to look at
  *   &yaw=20&pitch=8&dist=6&fov=28&ty=1.05   camera
  *   &pose=armL.rx:-40,foreL.rx:-60    extra pose values on top of the clip (degrees / metres)
+ *   &seat=1                           draws a stand-in airline seat (and the one in front) around the origin,
+ *                                     for seated poses: use it with turn=-90 (seats face -X) and one copy
+ *   &recline=1                        reclines the seat in front
  *   &q=high|mid|low                   quality tier
  *   &live=1                           keeps running and lets you orbit with the mouse
  */
@@ -57,6 +61,8 @@ export async function startViewer(host: HTMLElement, params: URLSearchParams): P
     actors.push(a);
   });
   key.target.position.set(0, def.height * 0.5, 0);
+
+  if (params.has('seat')) scene.add(seatProxy(num('recline', 0)));
 
   const clip = params.get('clip');
   const expr = params.get('expr');
@@ -131,4 +137,29 @@ export async function startViewer(host: HTMLElement, params: URLSearchParams): P
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+}
+
+/** A grey stand-in for seat C of a row and the seat in front of it, from the layout's measurements. */
+function seatProxy(recline: number): THREE.Group {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3a4a78, roughness: 0.9 });
+  const add = (w: number, h: number, d: number, x: number, y: number, z: number, parent: THREE.Object3D = g): THREE.Mesh => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  };
+  for (const [dx, rec] of [[0, 0], [-PITCH, recline]] as const) {
+    add(SEAT.depth, 0.1, SEAT.width, dx, SEAT.panY - 0.05, 0);
+    add(0.05, SEAT.panY - 0.1, SEAT.width * 0.8, dx, (SEAT.panY - 0.1) / 2, 0);
+    const back = new THREE.Group();
+    back.position.set(dx + SEAT.hingeX, SEAT.hingeY, 0);
+    back.rotation.z = -(SEAT.backLean + rec * SEAT.recline) * Math.PI / 180;
+    add(SEAT.backThick, SEAT.backLen, SEAT.width, SEAT.backThick / 2, SEAT.backLen / 2, 0, back);
+    g.add(back);
+    // the armrest on the window side (the aisle one is folded up)
+    add(SEAT.armLen, 0.04, 0.05, dx + SEAT.hingeX - SEAT.armLen / 2, SEAT.armY - 0.02, -SEAT.width / 2 - 0.03);
+  }
+  return g;
 }

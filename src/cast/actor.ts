@@ -54,6 +54,8 @@ export interface CharacterParts {
   leds?: Record<string, Led>;
   /** Named points: where props attach, where the camera looks. */
   anchors?: Record<string, THREE.Object3D>;
+  /** Things the character can wear or hold (a hat, a magnifier). Hidden until the story shows them. */
+  props?: Record<string, THREE.Object3D>;
 }
 
 export interface CharacterDef {
@@ -144,6 +146,7 @@ export class Actor {
     if (def.look) for (const [b, ys, ps] of def.look.bones) this.lookBones.push([this.rig.boneIndex(b), ys, ps]);
     this.lookFrom = def.look ? this.rig.bone(def.look.from) : null;
     this.ledNames = Object.keys(this.parts.leds ?? {});
+    for (const o of Object.values(this.parts.props ?? {})) o.visible = false;
     const r = def.footprint ?? 0.3;
     this.blob = new THREE.Mesh(
       new THREE.CircleGeometry(r, 24),
@@ -164,6 +167,13 @@ export class Actor {
     if (!a) throw new Error(`${this.def.id}: no anchor "${name}"`);
     return a;
   }
+  /** Shows or hides something the character wears or holds. */
+  show(prop: string, visible = true): void {
+    const o = this.parts.props?.[prop];
+    if (!o) throw new Error(`${this.def.id}: no prop "${prop}"`);
+    o.visible = visible;
+  }
+  shows(prop: string): boolean { return !!this.parts.props?.[prop]?.visible; }
   /** World position of a bone or anchor (plus an optional local offset). */
   point(name: string, out = new THREE.Vector3(), local?: [number, number, number]): THREE.Vector3 {
     const o = this.parts.anchors?.[name] ?? this.rig.bone(name);

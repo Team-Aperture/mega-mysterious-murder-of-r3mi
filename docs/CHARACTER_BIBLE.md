@@ -143,7 +143,7 @@ in a long ochre coat with a dim amber lamp on the chest strap. Their identity is
 face stays in the shadow of the hood." That rule holds here too.
 
 The earlier prototype of this game had a different ICH, a detective robot with the word on a faceplate
-(see [ICH_DESIGN_DIRECTIONS.md](ICH_DESIGN_DIRECTIONS.md)). That design is retired. What survives of it is
+(see [ICH_DESIGN_DIRECTIONS.md](../classic/docs/ICH_DESIGN_DIRECTIONS.md)). That design is retired. What survives of it is
 the detective outfit.
 
 ### Visual design

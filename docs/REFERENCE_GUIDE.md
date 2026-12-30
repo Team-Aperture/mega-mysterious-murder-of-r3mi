@@ -9,7 +9,7 @@ This file lists exactly what was looked at, so nobody has to guess which canon t
 | `Team-Aperture/liebeaufdenerstenlog` | `6e6cd05` | Canon rules for language and colour (`README.md`, `js/hosts.js` palette and expression list) |
 | `Team-Aperture/pausenprotokoll` | `ae4c361` | More banter, the rule that the two only use designations, R-3MI's fidgeting and V-TGM's calm |
 | `Team-Aperture/rundheitsprotokoll` | `857f73d` | `team-aperture-symbol.png`, the high-five emblem in painted form |
-| `Team-Aperture/kalibrierungsanlage-iii` | `3def39e` | Pixel-art re-draw of the emblem (a derivative, **not** used as a reference) |
+| `Team-Aperture/kalibrierungsanlage-iii` (KA-III, *Die Übergabe*) | `3def39e`, later `8795ffe` | **Who ICH is**: the player character (`src/art/player.ts`: the hooded figure in the ochre coat) and the sign-in as "ICH" (`src/content/k0/bestaetigung.ts`, `pult.ts`); the tone of the dialogue (`src/content/k1/talks.ts`); R-3MI and the bucket (`src/game/k4/szenen2.ts`). Its pixel-art emblem is a derivative and is **not** used as a reference |
 | `Team-Aperture/kalibrierungsanlage`, `dunkelprotokoll` | latest | Checked; no additional character art (dunkelprotokoll has a *corrupted* V-TGM, a horror variant we deliberately ignore) |
 
 Copies of the three images live in [`reference/`](reference/) for convenience. They are Team_Aperture's
@@ -34,8 +34,9 @@ own artwork and are used here only as model-sheet references.
   and would look out of place next to newly drawn props.
 
 They are therefore used the way a studio uses a client's character art: as the **model reference**
-that the new rig art must match in silhouette, proportion, colour and key features. The rig art in this
-project is redrawn as layered vector parts (see [ANIMATION_PIPELINE.md](ANIMATION_PIPELINE.md)).
+that the new models must match in silhouette, proportion, colour and key features. In this game the two
+robots are rebuilt as 3D models in code, part by part (see [PIPELINE.md](PIPELINE.md)); the first
+prototype redrew them as layered 2D vector parts.
 
 ## Extracted canon (visual)
 
@@ -93,10 +94,25 @@ These rules are stated explicitly in the earlier projects and are treated as non
    This project keeps that vocabulary for R-3MI so the eyes act the way players already know; V-TGM uses
    most of it (not *proud* or *error*) plus her own: deadpan, exasperated, amused, alarmed, fond.
 
+## ICH (the player character)
+
+KA-III draws the player as a 18 × 32 pixel sprite, generated in code (`src/art/player.ts`): "a small hooded
+figure in a long ochre coat with a dim amber lamp on the chest strap. Their identity is deliberately
+unknown – the face stays in the shadow of the hood." The sprite has a big rounded hood with a dark face
+opening (with "a sliver of chin and cheek in the shadow"), an A-line coat down to mid-shin with a dark belt,
+an opening line below the belt and a darker hem, a diagonal strap with the lamp, a small backpack, gloves,
+dark trousers and boots. In Chapter 0 of KA-III the player signs in at the desk and can choose the entry
+"ICH"; the facility answers *„ANGEMELDET ALS: ICH. VERWECHSLUNGSGEFAHR: KEINE."* In dialogue the player
+speaks plain, friendly German and says „du" to the robots.
+
+This game's ICH is that person, built in 3D from that description. No artwork of ICH beyond the sprite
+code was available.
+
 ## Guests (not used in Chapter 0)
 
 KA-II introduces guest units that stand in for geocaching personalities: F-RØ5CHI, L-UX, B-RADF1SH,
-T-FLON14, ASP-1024, FAX-N, AGN-H3R. They are likely to be the "geocaching-themed personalities" on
-Flight 303. **None of them has visual reference art**, and several appear to stand in for real people.
-Chapter 0 therefore does not design or characterise them; the sleeping passengers are anonymous
-blanket-shapes. See the open questions in [STATUS.md](STATUS.md).
+T-FLON14, ASP-1024, FAX-N, AGN-H3R; KA-III adds GUN1-BANDE, Z0TTL-77, H1-HATZZ, N3-CR0W and SDBH-R.
+Some of them are likely to be passengers on Flight 303. **None of them has visual reference art in the
+form of a portrait**, and several stand in for real people. Chapter 0 therefore does not design or
+characterise them; the other passengers are anonymous sleepers under blankets. They are needed from
+Chapter 1 on: see [STATUS.md](STATUS.md).

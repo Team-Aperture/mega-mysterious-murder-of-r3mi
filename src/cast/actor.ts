@@ -182,6 +182,8 @@ export class Actor {
   }
   /** World position of the head centre / eye, for cameras and gazes. */
   eyePoint(out = new THREE.Vector3()): THREE.Vector3 {
+    const eye = this.parts.anchors?.eye;
+    if (eye) return eye.getWorldPosition(out);
     if (this.lookFrom) return this.lookFrom.getWorldPosition(out);
     return out.set(this.x, this.y + this.def.eyeHeight, this.z);
   }

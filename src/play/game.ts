@@ -5,7 +5,7 @@ import { CAST } from '../cast/index';
 import { ease, type EaseSpec } from '../engine/ease';
 import { SequencePlayer, type SequenceDef } from '../engine/sequence';
 import { buildCabin, type Cabin } from '../set/cabin';
-import { AISLE } from '../set/layout';
+import { AISLE, CABIN, rowX, SEAT } from '../set/layout';
 import type { Say } from '../tale/k0/lines';
 import { Stage, type QualitySetting } from '../three/stage';
 import { Dialogue, type Line, type Who } from '../ui/dialogue';
@@ -111,7 +111,10 @@ export class Game {
   fadeLevel = 0;
   clock = 0;
 
-  constructor(readonly host: HTMLElement, readonly ui: HTMLElement, quality?: QualitySetting) {
+  /**
+   * @param quality forces a quality tier for this session (from the URL); otherwise the saved setting applies
+   */
+  constructor(readonly host: HTMLElement, readonly ui: HTMLElement, private readonly quality?: QualitySetting) {
     this.stage = new Stage(host, quality ?? this.settings.quality);
     this.cam = new Director(this.stage);
     this.dialogue = new Dialogue(ui, {
@@ -172,7 +175,7 @@ export class Game {
     this.audio.apply();
     this.dialogue.settings.speed = s.textSpeed;
     this.cam.calm = s.reducedMotion;
-    this.stage.setQuality(s.quality);
+    this.stage.setQuality(this.quality ?? s.quality);
     document.body.classList.toggle('calm', s.reducedMotion);
   }
   saveSettings(): void { saveSettings(this.settings); this.applySettings(); }
@@ -554,9 +557,33 @@ export class Game {
   /** World position of an anchor of the set, by name. */
   spot(name: string, out = this.tmp): THREE.Vector3 {
     const a = this.cabin.anchors[name];
-    if (!a) throw new Error(`cabin has no anchor "${name}"`);
-    return a.getWorldPosition(out);
+    if (a) return a.getWorldPosition(out);
+    // a set that does not have this place yet: use where the layout says it should be, and say so once
+    const p = EXPECTED[name];
+    if (!p) throw new Error(`cabin has no anchor "${name}"`);
+    if (!this.warned.has(name)) { this.warned.add(name); console.warn(`cabin has no anchor "${name}"; using the layout's position`); }
+    return out.set(p[0], p[1], p[2]);
   }
+  private readonly warned = new Set<string>();
 }
 
 const nextFrame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()));
+
+/** Where the layout says the story's places are (used only while a set lacks an anchor). */
+const EXPECTED: Record<string, [number, number, number]> = {
+  door: [CABIN.doorX, 0, CABIN.wallZ + 0.5],
+  galleyCoffee: [(CABIN.galleyX0 + CABIN.galleyX1) / 2, 1.15, -0.9],
+  window11: [rowX(11) + CABIN.winDX, CABIN.winY, CABIN.wallZ],
+  window13: [rowX(13) + CABIN.winDX, CABIN.winY, CABIN.wallZ],
+  window14: [rowX(14) + CABIN.winDX, CABIN.winY, CABIN.wallZ],
+  window15: [rowX(15) + CABIN.winDX, CABIN.winY, CABIN.wallZ],
+  sleeper12: [rowX(12), 0.95, SEAT.zC],
+  tray14B: [rowX(14) - 0.45, SEAT.trayY, SEAT.zB],
+  coffee14: [rowX(14) - 0.45, SEAT.trayY + 0.09, SEAT.zB],
+  sign13: [rowX(13), CABIN.binY - 0.05, CABIN.binZ],
+  sign14: [rowX(14), CABIN.binY - 0.05, CABIN.binZ],
+  screen: [rowX(12) + 0.45, CABIN.binY - 0.2, CABIN.binZ + 0.1],
+  bag14: [rowX(14) - 0.42, 0.3, SEAT.zB],
+  call13: [rowX(13) + 0.05, SEAT.armY, SEAT.zC + 0.27],
+  recline13: [rowX(13) + 0.12, SEAT.armY, SEAT.zC + 0.27],
+};

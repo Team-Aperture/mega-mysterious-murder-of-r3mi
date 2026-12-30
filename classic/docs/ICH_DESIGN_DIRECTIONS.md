@@ -2,7 +2,7 @@
 
 > **Retired.** These were three directions for the first prototype's ICH, a detective robot with the word
 > on a faceplate. Since the relaunch, ICH is the player character from KA-III (the hooded figure in the ochre
-> coat; see [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md)). The detective outfit of direction A lives on as the
+> coat; see [CHARACTER_BIBLE.md](../../docs/CHARACTER_BIBLE.md)). The detective outfit of direction A lives on as the
 > *Junior-Detektiv-Set*. This file is kept as a record only.
 
 ICH is new. Before he is final, here are three original directions with clearly different silhouettes.

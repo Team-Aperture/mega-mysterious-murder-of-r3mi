@@ -1,12 +1,16 @@
-# THE MEGA MYSTERIOUS MURDER OF R-3MI
+# THE MEGA MYSTERIOUS MURDER OF R-3MI (the 2D prototype)
 
 *A Completely Non-Canon Team_Aperture Mystery*
+
+> **This is the first version of the game, kept as it was.** The game has since been relaunched in
+> real-time 3D with a new story, new dialogue and a different ICH: see the [main README](../README.md).
+> Nothing in this folder is developed further; it stays playable at `classic/` for comparison.
 
 A humorous, animated 2D detective adventure aboard Flight 303, with German dialogue.
 R-3MI hates flying and falls into a very deep sleep. A brand-new detective robot named **ICH**
 is convinced that this is a case. V-TGM has seen enough.
 
-This repository contains **Chapter 0** as a vertical slice: title sequence, opening, ICH's
+This folder contains its **Chapter 0** as a vertical slice: title sequence, opening, ICH's
 entrance, the meeting, R-3MI's fight with his seat, an investigation, a slapstick trip and the
 teaser ending. It also contains an **Animation Lab** for inspecting and replaying every animation.
 It is a separate project from Kalibrierungsanlage III and shares no code with it.
@@ -32,10 +36,10 @@ It is a separate project from Kalibrierungsanlage III and shares no code with it
 ## Run it
 
 ```bash
-npm install
-npm run dev          # http://localhost:5173
-npm run build        # static site in dist/ (no server code, no paid services)
-npm run preview      # serve the build on :4173
+npm install          # in the repository root
+npm run dev          # http://localhost:5173/classic/
+npm run build        # static site in dist/ (the prototype ends up in dist/classic/)
+npm run preview      # serve the build on :4173, the prototype at /classic/
 ```
 
 Requirements: Node 20.19+ or 22.12+ (Vite 7) and a browser with WebGL. Tested so far in Chromium (desktop and emulated phones,
@@ -55,7 +59,7 @@ alternatives B and C). V-TGM always speaks English with German subtitles.
 
 ## Animation Lab
 
-Open it from the title menu (*Animationslabor*) or at `/?lab`.
+Open it from the title menu (*Animationslabor*) or at `/classic/?lab`.
 
 - **Clips:** any character and clip, including the IK walk. Play, pause, scrub, 0.1×–2× speed and single
   frame steps. Overlays for the skeleton and pivots, onion skin and silhouette. Expressions and eye
@@ -68,16 +72,16 @@ Open it from the title menu (*Animationslabor*) or at `/?lab`.
 - **Aufstellung:** all characters, including the three ICH directions, side by side with a height chart.
 
 The view (character, clip, time, overlays, expression, eye direction, facing, speed, scene) lives in the
-URL, so it can be shared, e.g. `/?lab&mode=clips&c=r3mi&clip=clap&t=0.6&skel=1`.
+URL, so it can be shared, e.g. `/classic/?lab&mode=clips&c=r3mi&clip=clap&t=0.6&skel=1`.
 
 ## Development
 
 ```bash
-npm run check        # typecheck + unit tests + build
-npm run test:e2e     # Playwright: boot, full chapter (desktop + phone), Lab, determinism, ICH designs
-ICH_DESIGN=b npx playwright test chapter --project=desktop   # the whole chapter as ICH design B (or c)
-node scripts/shot.mjs "?dev=pose&c=r3mi&clip=walk&n=6&step=0.15&face=-1" out.png 1400 600
-node scripts/play.mjs out-dir [width] [height] [touch]   # scripted playthrough with screenshots
+npm run check                # typecheck + unit tests + build (whole repository)
+npm run test:e2e:classic     # Playwright: boot, full chapter (desktop + phone), Lab, determinism, ICH designs
+ICH_DESIGN=b npx playwright test -c classic/playwright.config.ts chapter --project=desktop   # the chapter as ICH design B (or c)
+node classic/scripts/shot.mjs "?dev=pose&c=r3mi&clip=walk&n=6&step=0.15&face=-1" out.png 1400 600
+node classic/scripts/play.mjs out-dir [width] [height] [touch]   # scripted playthrough with screenshots
 ```
 
 Developer routes: `?dev=sheet&c=<id>` (raw rig sheet), `?dev=pose&c=<id>&clip=<clip>&t=<s>&face=-1`
@@ -92,7 +96,7 @@ Developer routes: `?dev=sheet&c=<id>` (raw rig sheet), `?dev=pose&c=<id>&clip=<c
 | `src/story` | Chapter flow, cutscenes (deterministic sequences), clues, title |
 | `src/game`, `src/ui`, `src/audio` | Game loop and input, DOM UI, synthesised audio |
 | `src/lab` | The Animation Lab |
-| `docs` | Creative direction, character bible, ICH design directions, animation pipeline and risks, status, reference guide; `STORY.md` and `SCRIPT_KAPITEL0.md` are for the team only (spoilers) |
+| `docs` | The prototype's own documents: ICH design directions, animation pipeline and risks, status, screenshots |
 
 ## Credits
 

@@ -19,7 +19,8 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: process.env.BASE ?? 'http://localhost:4173/classic/',
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] },
+    // CHROME_PATH: a Chromium to use instead of the one Playwright downloads
+    launchOptions: { executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] },
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 720 } } },

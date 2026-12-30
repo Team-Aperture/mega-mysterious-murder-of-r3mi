@@ -6,7 +6,7 @@ for (const design of ['a', 'b', 'c'] as const) {
   test(`ICH design direction ${design.toUpperCase()} loads`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/');
+    await page.goto('./');
     await page.evaluate(([k, d]) => localStorage.setItem(k, JSON.stringify({ v: 1, ichDesign: d })), [SETTINGS_KEY, design] as const);
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as { __game?: { cast?: unknown } }).__game?.cast, null, { timeout: 60_000 });

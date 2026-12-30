@@ -4,7 +4,7 @@ import { watchErrors } from './helpers';
 test('Animation Lab: clips, scene scrubbing and lineup', async ({ page }) => {
   test.setTimeout(3 * 60_000);
   const errors = watchErrors(page);
-  await page.goto('/?lab&mode=clips&c=r3mi&clip=clap&t=0.6&skel=1');
+  await page.goto('./?lab&mode=clips&c=r3mi&clip=clap&t=0.6&skel=1');
   await page.waitForFunction(() => (window as unknown as { __ready?: boolean }).__ready === true, null, { timeout: 60_000 });
   await expect(page.locator('.lab .tab.on')).toHaveText('Clips');
   await expect(page.locator('.lab .readout')).toContainText('0.60 /');

@@ -26,10 +26,6 @@ export const wrapAngle = (a: number): number => {
 export const damp = (current: number, target: number, rate: number, dt: number): number =>
   lerp(current, target, 1 - Math.exp(-rate * dt));
 
-export interface Vec2 { x: number; y: number }
-export const v2 = (x = 0, y = 0): Vec2 => ({ x, y });
-export const dist = (a: Vec2, b: Vec2): number => Math.hypot(b.x - a.x, b.y - a.y);
-
 /** Deterministic PRNG (mulberry32). Every random choice in animation uses a seeded instance. */
 export class Rng {
   private s: number;
@@ -44,51 +40,4 @@ export class Rng {
   pick<T>(arr: readonly T[]): T { return arr[Math.floor(this.next() * arr.length) % arr.length]; }
   get seed(): number { return this.s; }
   set seed(v: number) { this.s = v >>> 0 || 1; }
-}
-
-/**
- * 2D affine matrix in Pixi's layout: x' = a*x + c*y + tx, y' = b*x + d*y + ty.
- * Kept separate from Pixi so the rig math is unit-testable in Node.
- */
-export class Mat {
-  constructor(
-    public a = 1, public b = 0, public c = 0, public d = 1, public tx = 0, public ty = 0,
-  ) {}
-  set(a: number, b: number, c: number, d: number, tx: number, ty: number): this {
-    this.a = a; this.b = b; this.c = c; this.d = d; this.tx = tx; this.ty = ty;
-    return this;
-  }
-  copyFrom(m: Mat): this { return this.set(m.a, m.b, m.c, m.d, m.tx, m.ty); }
-  identity(): this { return this.set(1, 0, 0, 1, 0, 0); }
-  /** Local transform: translate(x,y) · rotate(r) · scale(sx,sy). */
-  compose(x: number, y: number, r: number, sx: number, sy: number): this {
-    const cs = Math.cos(r), sn = Math.sin(r);
-    return this.set(cs * sx, sn * sx, -sn * sy, cs * sy, x, y);
-  }
-  /** this = p · l */
-  multiply(p: Mat, l: Mat): this {
-    const a = p.a * l.a + p.c * l.b;
-    const b = p.b * l.a + p.d * l.b;
-    const c = p.a * l.c + p.c * l.d;
-    const d = p.b * l.c + p.d * l.d;
-    const tx = p.a * l.tx + p.c * l.ty + p.tx;
-    const ty = p.b * l.tx + p.d * l.ty + p.ty;
-    return this.set(a, b, c, d, tx, ty);
-  }
-  apply(x: number, y: number, out: Vec2 = { x: 0, y: 0 }): Vec2 {
-    out.x = this.a * x + this.c * y + this.tx;
-    out.y = this.b * x + this.d * y + this.ty;
-    return out;
-  }
-  applyInverse(x: number, y: number, out: Vec2 = { x: 0, y: 0 }): Vec2 {
-    const id = 1 / (this.a * this.d - this.b * this.c);
-    const dx = x - this.tx, dy = y - this.ty;
-    out.x = (this.d * dx - this.c * dy) * id;
-    out.y = (-this.b * dx + this.a * dy) * id;
-    return out;
-  }
-  /** World rotation of the local x axis. */
-  get rotation(): number { return Math.atan2(this.b, this.a); }
-  /** Determinant sign: -1 when the matrix mirrors. */
-  get flip(): number { return this.a * this.d - this.b * this.c < 0 ? -1 : 1; }
 }

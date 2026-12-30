@@ -5,7 +5,7 @@
 import { chromium } from '@playwright/test';
 const [, , out = '.', w = '1280', h = '720', touch = ''] = process.argv;
 const W = +w, H = +h;
-const base = process.env.BASE ?? 'http://localhost:5173/';
+const base = process.env.BASE ?? 'http://localhost:5173/classic/';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: !!touch, isMobile: !!touch, deviceScaleFactor: 1 });
 const page = await ctx.newPage();

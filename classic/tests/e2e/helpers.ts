@@ -18,7 +18,7 @@ export function watchErrors(page: Page): string[] {
 
 /** Opens the game with a clean save (and optional settings), returns once the boarding gate shows. */
 export async function openGame(page: Page, settings: Record<string, unknown> | null = null): Promise<void> {
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(([pk, sk, s]) => {
     localStorage.removeItem(pk as string);
     if (s) localStorage.setItem(sk as string, JSON.stringify(s));

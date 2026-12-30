@@ -619,8 +619,9 @@ async function report(c: Ctx): Promise<void> {
     vtgm.express('exasperated');
     await g.wait(1.3);
     act(ich, 'getUp', { fade: 0, onEnd: () => ich.idle(0.3) });
-    await g.wait(ich.has('getUp') ? 1.9 : 0.4);
-    ich.face(70);
+    await g.wait(ich.has('getUp') ? 1.2 : 0.4);
+    ich.face(25);
+    await g.wait(ich.has('getUp') ? 0.7 : 0);
     await g.say(L.duty.warned, { shot: face(ich, { side: -0.4, dist: 2.8 }), move: 0.6 });
     lookAt(vtgm, ich);
     await g.say(L.duty.evidence, { shot: onVPast, mood: 'deadpan' });
@@ -729,9 +730,11 @@ async function investigate(c: Ctx): Promise<void> {
     act(ich, 'pocket', { fade: 0.3 });
     g.cam.move(onI, 0.7);
     await g.say(L.find.pocketA, { anim: null });
+    show(ich, 'magnifier', false); // one hand, one thing
     show(ich, 'tin');
     await g.say(L.find.pocketB, { anim: null });
     show(ich, 'tin', false);
+    show(ich, 'magnifier');
     ich.idle(0.3);
     ich.face(was);
     g.cam.move(view, 0.8);
@@ -862,9 +865,16 @@ async function theCase(c: Ctx): Promise<void> {
     // the last image: ICH, and what is in the pocket
     lookAt(ich, null);
     lookAt(vtgm, r3mi);
+    ich.face(18);
     act(ich, 'pocket', { fade: 0.5 });
     g.audio.music('night');
-    await g.say(L.case.weight, { shot: face(ich, { side: 0.35, dist: 2.4 }), move: 1.6, hold: 0.6 });
+    g.cam.move(face(ich, { side: 0.3, dist: 2.5 }), 1.6);
+    await g.wait(1.0);
+    show(ich, 'magnifier', false); // one hand, one thing
+    show(ich, 'tin');
+    await g.say(L.case.weight, { hold: 0.6 });
+    show(ich, 'tin', false);
+    show(ich, 'magnifier');
     g.cam.move(wide(-0.4, { dist: 6.6, fov: 30 }), 4);
     await g.wait(1.2);
     await g.fade(1, 1.8);

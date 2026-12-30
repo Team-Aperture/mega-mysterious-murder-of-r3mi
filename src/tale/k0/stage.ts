@@ -34,6 +34,9 @@ export const X = {
   invMax: -0.44,
 } as const;
 
+/** ICH stands a little to the far side of the aisle next to row 15, so that the hood stays in profile when ICH looks at R-3MI. */
+export const ICH_Z = -0.14;
+
 /** R-3MI sits turned toward the aisle and the front, like in his portrait. */
 export const R3MI_SIDE = -35;
 
@@ -148,7 +151,7 @@ export function arrange(g: Game, phase: Phase, props: Props): void {
     show(ich, 'hat');
     show(ich, 'magnifier');
   } else if (after('report')) seat(ich, 'ich', 'doze');
-  else if (after('secret')) ich.place(X.ichRow, AISLE.z + 0.06, -95);
+  else if (after('secret')) ich.place(X.ichRow, ICH_Z, -84);
   else if (after('meet')) ich.place(X.ichMeet, AISLE.z, 75);
   else ich.place(X.ichDoor, AISLE.z, -90);
 

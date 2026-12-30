@@ -49,7 +49,7 @@ body.cinema .dlg { margin-bottom: calc(min(7vh, 54px) + 10px); }
 
 /* announcement bar */
 .pa {
-  position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -16px); width: min(760px, calc(100vw - 150px));
+  position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -16px); width: min(760px, calc(100vw - 330px));
   padding: 9px 16px 11px; border-radius: 10px; background: rgba(10, 14, 26, 0.86); border: 1px solid rgba(143, 216, 255, 0.28);
   opacity: 0; transition: opacity 0.3s, transform 0.3s; pointer-events: none !important; z-index: 4;
 }
@@ -129,7 +129,7 @@ body.cinema .choices { bottom: calc(min(7vh, 54px) + 16px); }
 @keyframes sting { from { transform: scale(1.5); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .skip {
-  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(min(7vh, 54px) + 14px); padding: 8px 14px; border-radius: 9px; cursor: pointer;
+  position: fixed; right: max(14px, env(safe-area-inset-right)); top: calc(min(7vh, 54px) + 12px); padding: 8px 14px; border-radius: 9px; cursor: pointer;
   background: rgba(8, 9, 16, 0.7); border: 1px solid rgba(255, 255, 255, 0.18); font: 800 12px/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: #cfccd9;
   opacity: 0; pointer-events: none !important; transition: opacity 0.3s; z-index: 5;
 }

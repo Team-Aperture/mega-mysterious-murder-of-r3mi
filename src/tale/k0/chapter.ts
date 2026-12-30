@@ -8,7 +8,7 @@ import type { Hud } from '../../ui/hud';
 import { endScreen, logoUrl } from '../../ui/menus';
 import { counted } from './casefile';
 import { K0, type Say } from './lines';
-import { act, arrange, makeProps, R3MI_SIDE, show, X, type CabinX, type Props } from './stage';
+import { act, arrange, ICH_Z, makeProps, R3MI_SIDE, show, X, type CabinX, type Props } from './stage';
 
 /**
  * Kapitel 0 · Boarding abgeschlossen.
@@ -243,7 +243,7 @@ async function meet(c: Ctx): Promise<void> {
     r3mi.express('panic');
     await g.wait(0.5);
     lookAt(ich, null);
-    await g.walk(ich, X.ichRow, { z: AISLE.z + 0.1, speed: 1.1, face: -95 });
+    await g.walk(ich, X.ichRow, { z: ICH_Z, speed: 1.1, face: -84 });
     r3mi.express('annoyed');
     await g.say(L.seat.bin, { shot: face(r3mi, { side: -0.2, dist: 2.7, ty: -0.2 }), anim: null });
     r3mi.express('anxious');
@@ -512,8 +512,8 @@ async function report(c: Ctx): Promise<void> {
     act(ich, 'wake', { fade: 0.1, onEnd: () => act(ich, 'sit', { fade: 0.2 }) });
     await g.say(L.report.woke, { shot: face(ich, { side: -0.3, dist: 2.8 }), move: 0.9 });
     act(ich, 'idle', { fade: 0.4 });
-    void g.tween(ich, { x: X.ichRow, z: AISLE.z + 0.06 }, 0.6);
-    ich.face(-95);
+    void g.tween(ich, { x: X.ichRow, z: ICH_Z }, 0.6);
+    ich.face(-84);
     lookAt(ich, r3mi);
     await g.say(L.report.standby, { shot: two(vtgm, r3mi, { dist: 3.2, favour: 0.5 }), move: 0.8, mood: 'suspicious' });
     await g.say(L.report.test1, { shot: onV(), mood: 'attentive' });

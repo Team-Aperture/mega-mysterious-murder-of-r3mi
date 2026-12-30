@@ -58,7 +58,7 @@ const state = () => page.evaluate(() => {
 });
 const settle = (ms) => page.waitForTimeout(ms);
 
-await page.goto(`${base}?next&${process.env.PHASE ? `phase=${process.env.PHASE}` : ''}&${query}`, { waitUntil: 'load' });
+await page.goto(`${base}?${process.env.PHASE ? `phase=${process.env.PHASE}&` : ''}${query}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 180000 });
 if (!process.env.PHASE) {
   await page.evaluate(() => { localStorage.removeItem('todesfall-r3mi.progress.v1'); });

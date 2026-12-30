@@ -18,7 +18,7 @@ export function watchErrors(page: Page): string[] {
 
 /** Opens the game with a clean save and returns once the title screen shows. */
 export async function openGame(page: Page, query = 'q=low&speed=5&every=3', save: unknown = null): Promise<void> {
-  await page.goto(`./?next&${query}`);
+  await page.goto(`./?${query}`);
   await page.evaluate(([pk, sk, s]) => {
     localStorage.removeItem(pk as string);
     localStorage.removeItem(sk as string);

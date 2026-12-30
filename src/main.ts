@@ -23,9 +23,6 @@ const params = new URLSearchParams(location.search);
 const ui = document.getElementById('ui')!;
 const stageEl = document.getElementById('stage')!;
 
-/** Until the 3D chapter is complete, the default page forwards to the 2D prototype. */
-const RELAUNCH_READY = false;
-
 async function boot(): Promise<void> {
   const dev = params.get('dev');
   if (dev === 'model') {
@@ -41,10 +38,6 @@ async function boot(): Promise<void> {
   if (params.has('lab')) {
     const { startLab } = await import('./dev/lab');
     await startLab(stageEl, ui, params);
-    return;
-  }
-  if (!RELAUNCH_READY && !params.has('next')) {
-    location.replace(`./classic/${location.search}`);
     return;
   }
   const { startGame } = await import('./play/boot');

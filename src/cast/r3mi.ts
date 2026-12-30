@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { blocked, type ClipDef } from '../rig/clip';
 import type { BoneDef, Rig } from '../rig/rig';
 import { ball, box, capsule, disc, group, haloSprite, lathe, latheSmooth, mesh, noShadow, ring, shellCap, tube, RAD } from '../three/geo';
-import { glow, graphite, joint, metal, PAL, rubber, shell } from '../three/materials';
+import { drawTexture, glow, graphite, joint, metal, PAL, rubber, shell } from '../three/materials';
 import { Hose, Lag, socket, type CharacterDef, type CharacterParts, type Feature, type Led } from './actor';
 import { Optic } from './optic';
 import { Tank } from './tank';
@@ -308,7 +308,34 @@ function build(rig: Rig): CharacterParts {
   disc(black, tankBone, [0, 0.222, 0.045], 0.012, 0.008, 'y', 0.3);
   anchors.tankCap = group(tankBone, [0, 0.215, 0.045]);
   anchors.chest = group(chest, [0, 0.18, 0.12]);
-  return { optic, tank, features, leds, anchors };
+
+  // the tin of tablets (with the sticker he put on it), held between thumb and fingers of the right hand
+  const tin = group(rig.bone('handR'), [0, -0.1, 0.05], [-90, 0, 0]);
+  disc(metal(0x9aa0aa, 0.3), tin, [0, 0, 0], 0.034, 0.018, 'y', 0.25, 28);
+  // the sticker is on both faces: whichever way he turns it, the audience can read it
+  const sticker = new THREE.MeshStandardMaterial({ map: tinLabel(), roughness: 0.8 });
+  for (const s of [1, -1]) {
+    const label = mesh(new THREE.CircleGeometry(0.028, 28), sticker, tin, [0, s * 0.0096, 0], [-90 * s, 0, 0]);
+    label.castShadow = false;
+  }
+  return { optic, tank, features, leds, anchors, props: { tin } };
+}
+
+/** The sticker on the tin: „PFEFFERMINZ", in his own block capitals. */
+function tinLabel(): THREE.CanvasTexture {
+  return drawTexture(256, 256, (c, w, h) => {
+    c.fillStyle = '#f4f1e6';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#2f7d4c';
+    c.fillRect(0, h * 0.2, w, 10);
+    c.fillRect(0, h * 0.76, w, 10);
+    c.fillStyle = '#1f2a22';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '900 34px Nunito, sans-serif';
+    c.fillText('PFEFFER-', w / 2, h * 0.42);
+    c.fillText('MINZ', w / 2, h * 0.6);
+  });
 }
 
 /* ------------------------------------------------------------------ clips */
@@ -323,7 +350,7 @@ const DARK = { '@eye.dim': 0, '@led.chest': 0, '@led.shoulder': 0, '@led.elbow':
 /** The cap of his tank, in chest space (where a hand has to go to drop something in). */
 const CAP: [number, number, number] = [0.0, 0.715, -0.335];
 /** Where his right hand holds the tin, in chest space. */
-const TIN: [number, number, number] = [-0.03, 0.06, 0.3];
+const TIN: [number, number, number] = [-0.2, 0.15, 0.24];
 const armGoal = (side: 'L' | 'R', p: [number, number, number], space = 1, w = 1): Record<string, number> => ({
   [`@ik.arm${side}`]: w, [`@arm${side}.x`]: p[0], [`@arm${side}.y`]: p[1], [`@arm${side}.z`]: p[2], [`@arm${side}.space`]: space,
 });
@@ -429,13 +456,13 @@ const CLIPS: ClipDef[] = [
   ], { loop: true }),
   // seated, the tin held up in the right hand
   blocked('sitTin', 4, [
-    [0, { ...SIT_SIDE, 'chest.ry': 22, 'chest.rz': -8, ...armGoal('R', TIN), 'handR.rx': -50, 'fingersR.rx': -50 }, 'sineInOut'],
-    [2, { ...SIT_SIDE, 'chest.ry': 23, 'chest.rz': -8.5, ...armGoal('R', [TIN[0], TIN[1] + 0.012, TIN[2]]), 'handR.rx': -50, 'fingersR.rx': -50 }, 'sineInOut'],
-    [4, { ...SIT_SIDE, 'chest.ry': 22, 'chest.rz': -8, ...armGoal('R', TIN), 'handR.rx': -50, 'fingersR.rx': -50 }],
+    [0, { ...SIT_SIDE, 'chest.ry': 22, 'chest.rz': -8, ...armGoal('R', TIN), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22 }, 'sineInOut'],
+    [2, { ...SIT_SIDE, 'chest.ry': 23, 'chest.rz': -8.5, ...armGoal('R', [TIN[0], TIN[1] + 0.012, TIN[2]]), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22 }, 'sineInOut'],
+    [4, { ...SIT_SIDE, 'chest.ry': 22, 'chest.rz': -8, ...armGoal('R', TIN), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22 }],
   ], { loop: true }),
   // one tablet: the left hand takes it from the tin and drops it into the tank over his shoulder
   blocked('tablet', 0.62, [
-    [0, { ...SIT_SIDE, 'chest.ry': 8, ...armGoal('R', TIN), 'handR.rx': -50, 'fingersR.rx': -50, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }, 'sineInOut'],
+    [0, { ...SIT_SIDE, 'chest.ry': 8, ...armGoal('R', TIN), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }, 'sineInOut'],
     [0.3, { 'chest.ry': 4, ...armGoal('L', [CAP[0] + 0.02, CAP[1] + 0.05, CAP[2] + 0.02]), 'fingersL.rx': -60, 'head.ry': 14 }, 'in'],
     [0.4, { ...armGoal('L', CAP), 'fingersL.rx': -10, 'head.ry': 14 }, 'sineInOut'],
     [0.62, { 'chest.ry': 8, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }],

@@ -29,7 +29,6 @@ export async function startGame(host: HTMLElement, ui: HTMLElement, params: URLS
   const canContinue = !!saved && saved.phase !== 'board' && saved.phase !== 'done';
   const props = makeProps(g);
   arrange(g, 'report', props);
-  props.tin.removeFromParent();
   let t = 0;
   g.cam.cut((s, dt) => {
     t += dt;

@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import type { Actor } from '../../cast/actor';
 import type { Game } from '../../play/game';
 import type { Phase } from '../../play/state';
@@ -65,35 +64,9 @@ export function seat(a: Actor, who: keyof typeof PLACES, clip: string, heading =
   act(a, clip, { fade: 0 });
 }
 
-/** A small flat tin with a white label, for R-3MI's hand. */
-export function makeTin(): THREE.Group {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.016, 28), new THREE.MeshStandardMaterial({ color: 0x9aa0aa, roughness: 0.32, metalness: 0.9 }));
-  body.castShadow = true;
-  const label = new THREE.Mesh(new THREE.CircleGeometry(0.027, 28), new THREE.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.8 }));
-  label.rotation.x = -Math.PI / 2;
-  label.position.y = 0.0085;
-  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.036, 0.007), new THREE.MeshStandardMaterial({ color: 0x2f7d4c, roughness: 0.8 }));
-  stripe.rotation.x = -Math.PI / 2;
-  stripe.position.y = 0.0088;
-  g.add(body, label, stripe);
-  return g;
-}
-
-/** Everything the chapter keeps besides the game itself. */
-export interface Props {
-  /** The tin in R-3MI's right hand. */
-  tin: THREE.Group;
-}
-
-export function makeProps(g: Game): Props {
-  const tin = makeTin();
-  tin.rotation.x = Math.PI / 2;
-  tin.visible = false;
-  const palm = g.cast.r3mi.parts.anchors?.palmR;
-  (palm ?? g.cast.r3mi.root).add(tin);
-  return { tin };
-}
+/** Things the chapter keeps besides the game itself (nothing at the moment; props live on the actors). */
+export interface Props { ready: true }
+export function makeProps(_g: Game): Props { return { ready: true }; }
 
 const hide = (a: Actor, prop: string): void => { if (a.parts.props?.[prop]) a.show(prop, false); };
 export const show = (a: Actor, prop: string, on = true): void => { if (a.parts.props?.[prop]) a.show(prop, on); };
@@ -108,7 +81,8 @@ export function arrange(g: Game, phase: Phase, props: Props): void {
     a.root.visible = true;
     if (a.parts.optic) a.parts.optic.blinks = true;
   }
-  props.tin.visible = false;
+  void props;
+  hide(r3mi, 'tin');
   for (const p of ['hat', 'magnifier', 'tin']) hide(ich, p);
   for (const p of ['detectiveSet', 'form']) hide(troll, p);
   r3mi.reach.armL = undefined;

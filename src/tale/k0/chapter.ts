@@ -312,7 +312,7 @@ async function meet(c: Ctx): Promise<void> {
 /* ------------------------------------------------------------------ 4 + 5 · Das Geheimnis, Licht aus */
 
 async function secret(c: Ctx): Promise<void> {
-  const { g, props } = c;
+  const { g } = c;
   const { ich, r3mi, vtgm } = g.cast;
   const cabin = g.cabin as CabinX;
   const tank = r3mi.parts.tank;
@@ -348,11 +348,11 @@ async function secret(c: Ctx): Promise<void> {
     const q = await g.choose('secret', [L.secret.q1, L.secret.q2, L.secret.q3]);
     await g.say([L.secret.a1, L.secret.a2, L.secret.a3][q], { shot: onR, mood: q === 2 ? 'fond' : q === 1 ? 'happy' : 'sad' });
     // the tin
-    props.tin.visible = true;
+    show(r3mi, 'tin');
     act(r3mi, 'sitTin', { fade: 0.4 });
     r3mi.express('happy');
     g.audio.sfx('clink');
-    const tinShot = insert(() => props.tin.getWorldPosition(new THREE.Vector3()), { dist: 1.55, rise: 0.12, dx: 0.25 });
+    const tinShot = insert(() => r3mi.parts.props!.tin.getWorldPosition(new THREE.Vector3()), { dist: 1.3, rise: 0.1, dx: 0.1, fov: 22 });
     await g.say(L.secret.tablets, { shot: pair, move: 0.6 });
     await g.say(L.secret.relaxed, { shot: onR });
     await g.say(L.secret.label, { shot: tinShot });
@@ -387,7 +387,7 @@ async function secret(c: Ctx): Promise<void> {
     await g.say(L.secret.tin, { shot: pair, move: 0.7 });
     act(ich, 'take', { fade: 0.2 });
     await g.wait(0.45);
-    props.tin.visible = false;
+    show(r3mi, 'tin', false);
     show(ich, 'tin');
     g.audio.sfx('clink', { gain: 0.6 });
     act(r3mi, 'sitLean', { fade: 0.4 });

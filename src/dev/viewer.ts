@@ -17,6 +17,7 @@ import { Stage, type QualitySetting } from '../three/stage';
  *   &look=1,1.5,2                     world point to look at
  *   &yaw=20&pitch=8&dist=6&fov=28&ty=1.05   camera
  *   &pose=armL.rx:-40,foreL.rx:-60    extra pose values on top of the clip (degrees / metres)
+ *   &props=hat,magnifier              shows things the character can wear or hold
  *   &seat=1                           draws a stand-in airline seat (and the one in front) around the origin,
  *                                     for seated poses: use it with turn=-90 (seats face -X) and one copy
  *   &recline=1                        reclines the seat in front
@@ -72,6 +73,7 @@ export async function startViewer(host: HTMLElement, params: URLSearchParams): P
   for (const a of actors) {
     if (clip && a.has(clip)) void a.play(clip, { fade: 0 });
     if (expr) a.express(expr, true);
+    for (const pr of (params.get('props') ?? '').split(',').filter(Boolean)) a.show(pr);
     if (look) a.look = new THREE.Vector3(look[0], look[1], look[2]);
     if (extra.length) {
       // a one-key additive clip made from the URL

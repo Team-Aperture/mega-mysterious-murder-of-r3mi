@@ -8,7 +8,7 @@ import type { Hud } from '../../ui/hud';
 import { endScreen, logoUrl } from '../../ui/menus';
 import { counted } from './casefile';
 import { K0, type Say } from './lines';
-import { act, arrange, ICH_Z, makeProps, R3MI_SIDE, show, X, type CabinX, type Props } from './stage';
+import { act, arrange, ICH_Z, INV_Z, makeProps, R3MI_SIDE, show, X, type CabinX, type Props } from './stage';
 
 /**
  * Kapitel 0 · Boarding abgeschlossen.
@@ -109,6 +109,7 @@ async function board(c: Ctx): Promise<void> {
   g.cam.cut(follow(ich));
   g.walkMin = X.ichDoor - 0.1;
   g.walkMax = X.ichMeet + 0.2;
+  g.walkZ = AISLE.z;
   c.hud.setGoal('Finde deinen Platz: <b>15C</b>, hinten bei den beiden.');
   g.setHotspots(boardSpots(c));
   g.setControl(true);
@@ -667,6 +668,8 @@ async function investigate(c: Ctx): Promise<void> {
   lookAt(troll, ich);
   g.walkMin = X.invMin;
   g.walkMax = X.invMax;
+  g.walkZ = INV_Z;
+  void g.tween(ich, { z: INV_Z }, 0.4);
   hud.investigation(true);
   const goal = (): void => {
     const n = counted(g.progress.findings, g.progress.oddities);
@@ -698,13 +701,28 @@ async function investigate(c: Ctx): Promise<void> {
       g.cam.move(view, 0.9);
     }
   };
-  const onV = face(vtgm, { side: -0.25, dist: 2.3, ty: -0.02 });
-  const onI = face(ich, { side: 0.3, dist: 2.6 });
+  // V-TGM stands on her seat and ICH is always somewhere in front of it: she is filmed past him,
+  // from the cockpit side while he stands by R-3MI's knees, from the tail side otherwise
+  const onVCockpit = face(vtgm, { side: -0.7, dist: 2.5, ty: -0.02 });
+  const onVTail = face(vtgm, { side: 1.7, dist: 2.5, ty: -0.02 });
+  const onV: ShotFn = (s, dt) => (ich.x < -0.7 ? onVTail : onVCockpit)(s, dt);
+  const onI = face(ich, { side: 0.25, dist: 2.7 });
+  /** A caption of ICH looking back: ICH turns to the camera for it, like an aside. */
+  const aside = async (line: Say): Promise<void> => {
+    const was = ich.facingDeg;
+    ich.face(18);
+    act(ich, 'pocket', { fade: 0.35 });
+    await g.say(line, { shot: onI, move: 0.6 });
+    ich.idle(0.3);
+    ich.face(was);
+  };
   const tankPoint = (): THREE.Vector3 => r3mi.point('tank', v, [0, 0.12, 0]);
 
   const pocket = async (): Promise<void> => {
     if (!g.control || g.busy) return;
     g.setControl(false);
+    const was = ich.facingDeg;
+    ich.face(18);
     act(ich, 'pocket', { fade: 0.3 });
     g.cam.move(onI, 0.7);
     await g.say(L.find.pocketA, { anim: null });
@@ -712,6 +730,7 @@ async function investigate(c: Ctx): Promise<void> {
     await g.say(L.find.pocketB, { anim: null });
     show(ich, 'tin', false);
     ich.idle(0.3);
+    ich.face(was);
     g.cam.move(view, 0.8);
     note('findings', 'pocket');
     g.setControl(true);
@@ -719,56 +738,56 @@ async function investigate(c: Ctx): Promise<void> {
   hud.onPocket = () => void pocket();
 
   const spots: Hotspot[] = [
-    { id: 'r3mi', label: 'R-3MI', at: () => r3mi.point('chest', v), standX: X.invMax, face: 115,
-      use: () => examine('examineHigh', face(r3mi, { side: -0.3, dist: 2.4, ty: -0.2 }), async () => {
+    { id: 'r3mi', label: 'R-3MI', at: () => r3mi.point('chest', v), standX: -0.5, face: 105,
+      use: () => examine('examineHigh', face(r3mi, { side: 0.9, dist: 2.9, ty: -0.2 }), async () => {
         await g.say(L.find.r3miA, { anim: null });
         g.audio.sfx('snore', { gain: 0.25 });
         await g.say(L.find.r3miB, { anim: null });
         await g.say(L.find.r3miV, { shot: onV, mood: 'deadpan' });
-        await g.say(L.find.r3miN, { shot: onI });
+        await aside(L.find.r3miN);
         note('findings', 'r3mi');
       }) },
-    { id: 'tank', label: 'Tank', at: tankPoint, standX: X.invMax, face: 125,
+    { id: 'tank', label: 'Tank', at: tankPoint, standX: -0.5, face: 110,
       use: () => examine('examineHigh', fixedOnTank(r3mi), async () => {
         await g.say(L.find.tankA, { anim: null });
         await g.say(L.find.tankV, { shot: onV, mood: 'alarmed' });
         vtgm.express('deadpan');
-        await g.say(L.find.tankN, { shot: onI });
+        await aside(L.find.tankN);
         note('findings', 'tank');
       }) },
-    { id: 'bag', label: 'Reisetasche', at: at('bag14', 0.25), standX: X.invMax, face: 165,
-      use: () => examine('examineLow', insert(at('bag14', 0.2), { dist: 2.0, rise: 0.55 }), async () => {
+    { id: 'bag', label: 'Reisetasche', at: at('bag14', 0.25), standX: -0.92, face: 140,
+      use: () => examine('examineLow', insert(at('bag14', 0.15), { dx: 0.1, rise: 1.0, dist: 2.4 }), async () => {
         await g.say(L.find.bagA, { anim: null });
-        await g.say(L.find.bagV, { shot: onV, mood: 'suspicious' });
+        await g.say(L.find.bagV, { mood: 'suspicious' });
         vtgm.express('deadpan');
-        await g.say(L.find.bagN, { shot: onI });
+        await aside(L.find.bagN);
         note('findings', 'bag');
       }) },
-    { id: 'coffee', label: 'Kaffee', at: at('coffee14', 0.05), standX: X.invMax - 0.06, face: 172,
-      use: () => examine('examineLow', insert(at('coffee14'), { dist: 1.7, rise: 0.4 }), async () => {
+    { id: 'coffee', label: 'Kaffee', at: at('coffee14', 0.05), standX: -0.94, face: 135,
+      use: () => examine('examineLow', insert(at('coffee14'), { dx: 0.35, rise: 0.8, dist: 2.4 }), async () => {
         await g.say(L.odd.coffeeA, { anim: null });
         await g.say(L.odd.coffeeB, { anim: null });
-        await g.say(L.odd.coffeeV, { shot: onV, mood: 'attentive' });
+        await g.say(L.odd.coffeeV, { mood: 'attentive' });
         vtgm.express('deadpan');
         note('oddities', 'coffee');
       }) },
-    { id: 'window', label: 'Fenster', at: at('window13'), standX: rowX(13) + CABIN.winDX + 0.02, face: 180,
-      use: () => examine('examineHigh', insert(at('window13'), { dist: 2.0, rise: 0.02 }), async () => {
+    { id: 'window', label: 'Fenster', at: at('window13'), standX: -1.4, face: 172,
+      use: () => examine('examineHigh', insert(at('window13'), { dx: -1.2, rise: 0.9, dist: 3.3, fov: 19 }), async () => {
         await g.say(L.odd.windowA, { anim: null });
         await g.say(L.odd.windowB, { anim: null });
         note('oddities', 'window');
       }) },
-    { id: 'sign', label: 'Anschnallzeichen', at: at('sign14'), standX: X.invMax - 0.1, face: 170,
-      use: () => examine('examineHigh', insert(at('sign14'), { dist: 1.9, rise: -0.25 }), async () => {
+    { id: 'sign', label: 'Anschnallzeichen', at: at('sign14'), standX: -0.5, face: 100,
+      use: () => examine('examineHigh', insert(at('sign14'), { dx: -0.35, rise: -0.35, dist: 2.3 }), async () => {
         await g.say(L.odd.signA, { anim: null });
         await g.say(L.odd.signB, { anim: null });
         note('oddities', 'sign');
       }) },
-    { id: 'screen', label: 'Bildschirm', at: at('screen'), standX: X.invMin + 0.1, face: -150,
-      use: () => examine('examineHigh', insert(at('screen'), { dist: 1.9, rise: -0.2 }), async () => {
+    { id: 'screen', label: 'Bildschirm', at: at('screen'), standX: -1.4, face: 178,
+      use: () => examine('examineHigh', insert(at('screen'), { dx: -0.9, rise: -0.25, dist: 2.3 }), async () => {
         await g.say(L.odd.screenA, { anim: null });
         accent(troll);
-        await g.say(L.odd.screenT, { shot: face(troll, { side: 0.4, dist: 2.5, ty: -0.1 }), anim: null });
+        await g.say(L.odd.screenT, { shot: face(troll, { side: -0.7, dist: 2.6, ty: -0.1 }), anim: null });
         note('oddities', 'screen');
       }) },
     { id: 'troll', label: 'T-R0LL1', verb: 'Sprechen', at: eyes(troll), standX: X.invMin, face: -90,
@@ -781,7 +800,7 @@ async function investigate(c: Ctx): Promise<void> {
         await g.say(L.more.eightHours, { anim: null });
         g.cam.move(view, 0.8);
       } },
-    { id: 'vtgm', label: 'V-TGM', verb: 'Sprechen', at: eyes(vtgm), standX: PLACES.vtgm.x + 0.42, face: -150,
+    { id: 'vtgm', label: 'V-TGM', verb: 'Sprechen', at: eyes(vtgm), standX: X.invMax, face: -110,
       use: async () => {
         if (counted(g.progress.findings, g.progress.oddities) < FINDINGS_NEEDED) {
           await g.say(L.more.notYet, { shot: onV, move: 0.6, mood: 'deadpan' });
@@ -812,18 +831,20 @@ async function theCase(c: Ctx): Promise<void> {
   const { ich, r3mi, vtgm, troll } = g.cast;
   const tank = r3mi.parts.tank;
   await scene(c, 'done', async () => {
-    const onV = face(vtgm, { side: -0.25, dist: 2.2, ty: -0.02 });
+    // ICH stands by R-3MI's knees; V-TGM is filmed past ICH from the cockpit side
+    const onV = face(vtgm, { side: -0.7, dist: 2.4, ty: -0.02 });
     const onT = face(troll, { side: 0.4, dist: 2.5, ty: -0.1 });
     g.audio.music(null);
+    ich.place(X.invMax, INV_Z, -110);
     lookAt(vtgm, ich);
     lookAt(ich, vtgm);
-    await g.say(L.case.all, { shot: two(vtgm, ich, { dist: 3.4, favour: 0.4 }), move: 0.8 });
+    await g.say(L.case.all, { shot: two(vtgm, ich, { dist: 3.4, favour: 0.4, dx: -1.2 }), move: 0.8 });
     await g.say(L.case.sum, { shot: onV, mood: 'deadpan' });
     lookAt(vtgm, r3mi);
-    await g.say(L.case.one, { shot: two(vtgm, r3mi, { dist: 3.2, favour: 0.5 }), move: 0.8 });
+    await g.say(L.case.one, { shot: face(r3mi, { side: 0.9, dist: 2.9, ty: -0.2 }), move: 0.8 });
     await g.say(L.case.two, { shot: fixedOnTank(r3mi), move: 0.9 });
     if (tank) tank.sparkleTarget = 0.75;
-    await g.say(L.case.three, { shot: insert(() => g.spot('coffee14', new THREE.Vector3()), { dist: 1.7, rise: 0.4 }), move: 0.9 });
+    await g.say(L.case.three, { shot: onV, move: 0.9 });
     lookAt(vtgm, ich);
     vtgm.express('alarmed');
     g.audio.sfx('sting');

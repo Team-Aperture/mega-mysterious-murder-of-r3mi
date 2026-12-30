@@ -84,6 +84,8 @@ export class Game {
   /** Render only every n-th frame (tests). */
   renderEvery = 1;
   walkMin: number = AISLE.minX;
+  /** Where in the aisle's width the player walks (the story moves it out of other actors' way). */
+  walkZ: number = AISLE.z;
   walkMax: number = AISLE.maxX;
   /** Called every step while the player has control (the chapter watches for triggers here). */
   onTick: (() => void) | null = null;
@@ -493,7 +495,7 @@ export class Game {
     const ich = this.cast.ich;
     try {
       const x = Math.max(this.walkMin, Math.min(this.walkMax, s.standX));
-      if (Math.abs(ich.x - x) > 0.05) await ich.walkTo(x, { z: AISLE.z });
+      if (Math.abs(ich.x - x) > 0.05) await ich.walkTo(x, { z: this.walkZ });
       if (s.face !== undefined) ich.face(s.face);
       await this.wait(0.2);
       await s.use();
@@ -515,7 +517,7 @@ export class Game {
       return;
     }
     this.keyWalking = true;
-    void ich.walkTo(left ? this.walkMin : this.walkMax, { z: AISLE.z });
+    void ich.walkTo(left ? this.walkMin : this.walkMax, { z: this.walkZ });
   }
   private keyWalking = false;
 
@@ -533,10 +535,10 @@ export class Game {
       this.ray.setFromCamera(ndc, this.stage.camera);
       const o = this.ray.ray.origin, d = this.ray.ray.direction;
       if (Math.abs(d.z) < 1e-4) return;
-      const t = (AISLE.z - o.z) / d.z;
+      const t = (this.walkZ - o.z) / d.z;
       if (t <= 0) return;
       const x = Math.max(this.walkMin, Math.min(this.walkMax, o.x + d.x * t));
-      void this.cast.ich.walkTo(x, { z: AISLE.z });
+      void this.cast.ich.walkTo(x, { z: this.walkZ });
     });
     // a tap anywhere on the dialogue panel continues, too
     this.ui.addEventListener('pointerdown', (e) => {

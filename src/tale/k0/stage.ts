@@ -35,6 +35,8 @@ export const X = {
 
 /** ICH stands a little to the far side of the aisle next to row 15, so that the hood stays in profile when ICH looks at R-3MI. */
 export const ICH_Z = -0.14;
+/** Where ICH walks while investigating: on the camera's side of the aisle, clear of V-TGM on her seat. */
+export const INV_Z = 0.12;
 
 /** R-3MI sits turned toward the aisle and the front, like in his portrait. */
 export const R3MI_SIDE = -35;
@@ -126,7 +128,7 @@ export function arrange(g: Game, phase: Phase, props: Props): void {
 
   // ICH
   if (after('investigate')) {
-    ich.place(X.ichFell - 0.3, AISLE.z, 80);
+    ich.place(X.ichFell - 0.3, INV_Z, 80);
     show(ich, 'hat');
     show(ich, 'magnifier');
   } else if (after('report')) seat(ich, 'ich', 'doze');

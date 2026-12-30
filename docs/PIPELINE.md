@@ -29,11 +29,11 @@ pieces fit, for anybody who wants to change or add something.
 | `src/three` | `stage.ts`: renderer, post-processing, quality tiers. `env.ts`: the procedural studio that lights everything through reflections. `materials.ts`: palette and physically based materials, canvas-drawn textures. `geo.ts`: the modelling kit (capsules, tapered tubes, joint discs, lathed profiles, rounded boxes). |
 | `src/rig` | `rig.ts`: a tree of rigid parts and a pose (rotation, offset, scale per part, plus free parameters). `clip.ts`: keyframed clips and `blocked()`, which builds a clip from key poses. `animator.ts`: layered playback with cross-fades. `ik.ts`: two-bone inverse kinematics. `secondary.ts`: spring bones and simulated hoses. `tubeMesh.ts`: a ribbed tube whose centre line is rewritten every frame. |
 | `src/cast` | `actor.ts`: a character on stage (walk, gaze, expressions, IK, lights). `gait.ts`: the procedural walk. `optic.ts`: the robots' eye, a shader. `tank.ts`: the glass tank with its liquid, a shader. One file per character: `r3mi.ts`, `vtgm.ts`, `ich.ts`, `troll.ts`. |
-| `src/set` | `layout.ts`: every measurement. `cabin.ts`: the cabin with its lights and moving parts. `props.ts`: loose props. |
+| `src/set` | `layout.ts`: every measurement. `cabin.ts`: the cabin's contract (named anchors, lighting moods, moving parts) and its assembly from `shell.ts`, `windows.ts`, `seats.ts`, `overhead.ts`, `front.ts`, `rear.ts`, `signs.ts` and `lights.ts`; `kit.ts` and `build.ts` are the set's own modelling helpers. `props.ts`: loose props. |
 | `src/play` | `game.ts`: the loop, scenes, hotspots, input. `director.ts`: the camera and the shot list. `state.ts`: saved progress and settings. `boot.ts`: loading, title, start. |
 | `src/tale/k0` | `lines.ts`: every line of Chapter 0 and the screenplay order. `chapter.ts`: the scenes. `stage.ts`: where everybody is at the start of each phase. `casefile.ts`: the case file's entries. |
 | `src/ui`, `src/audio` | DOM interface (dialogue, HUD, menus) and the synthesiser. |
-| `src/dev` | The model viewer and the cabin viewer. |
+| `src/dev` | The model viewer, the cabin viewer and the Figurenlabor. |
 | `classic/` | The first, 2D version of the game, kept as it was. |
 
 ## How a character is made
@@ -49,6 +49,17 @@ A character is one file that exports a `CharacterDef`:
 4. **Clips**: key poses written as `'bone.channel': value`, timed with `blocked()`.
 
 `src/cast/r3mi.ts` is the reference: it is built against R-3MI's canon portrait part by part.
+
+A clip only keys the bones it needs, so a clip is its own mask. Three ways to play one:
+
+- on the **base** layer: loops (`idle`, `sit`, `sleep`) and whole-body actions; a new one cross-fades in,
+  and while two overlap they are averaged first, so two seated poses stay seated in between;
+- on a named **override** layer (`{ layer: 'arm' }`): replaces only what it keys, on top of the base;
+- **additive** (`{ layer: 'accent', additive: true }`): adds its offsets to whatever is playing.
+
+`actor.once(clip)` plays a one-shot and returns to the loop the actor was in. Gestures listed in the
+character's `overlays` are offsets from the standing pose; while the character sits or leans on something,
+`once()` lays them over that loop instead of replacing it, so nobody stands up inside a seat to shrug.
 
 What an actor does every step, in this order: move, play clips, add the walk cycle, turn toward its gaze
 target, pose the rig, solve the legs (planted feet stay planted), solve the arms (a hand goes exactly where

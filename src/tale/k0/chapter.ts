@@ -480,6 +480,8 @@ async function report(c: Ctx): Promise<void> {
   await scene(c, 'investigate', async () => {
     const trio = group([vtgm, r3mi, ich], { pad: 1.1, fov: 27, ty: 1.05, dist: 5.0 });
     const onV = (): ShotFn => face(vtgm, { side: -0.25, dist: 2.3, ty: -0.02 });
+    // once ICH stands in the aisle in front of her seat, she is filmed past him from the tail side
+    const onVPast = face(vtgm, { side: 2.2, dist: 2.5, ty: -0.02 });
     const onT = face(troll, { side: -0.4, dist: 2.5, ty: -0.1 });
     g.cam.cut(wide(rowX(13) - 0.6, { dist: 6.0, fov: 28 }));
     g.fadeLevel = 1;
@@ -621,7 +623,7 @@ async function report(c: Ctx): Promise<void> {
     ich.face(70);
     await g.say(L.duty.warned, { shot: face(ich, { side: -0.4, dist: 2.8 }), move: 0.6 });
     lookAt(vtgm, ich);
-    await g.say(L.duty.evidence, { shot: onV(), mood: 'deadpan' });
+    await g.say(L.duty.evidence, { shot: onVPast, mood: 'deadpan' });
     ich.face(-90);
     lookAt(ich, troll);
     await g.say(L.duty.notMe, { shot: two(troll, ich, { dist: 3.6 }), move: 0.6, anim: 'shrug' });
@@ -652,7 +654,7 @@ async function report(c: Ctx): Promise<void> {
     lookAt(vtgm, ich);
     lookAt(ich, vtgm);
     ich.face(60);
-    await g.say(L.duty.look, { shot: onV(), mood: 'deadpan' });
+    await g.say(L.duty.look, { shot: onVPast, mood: 'deadpan' });
     lookAt(ich, null);
   });
 }
@@ -705,7 +707,7 @@ async function investigate(c: Ctx): Promise<void> {
   // V-TGM stands on her seat and ICH is always somewhere in front of it: she is filmed past him,
   // from the cockpit side while he stands by R-3MI's knees, from the tail side otherwise
   const onVCockpit = face(vtgm, { side: -0.7, dist: 2.5, ty: -0.02 });
-  const onVTail = face(vtgm, { side: 1.7, dist: 2.5, ty: -0.02 });
+  const onVTail = face(vtgm, { side: 2.0, dist: 2.5, ty: -0.02 });
   const onV: ShotFn = (s, dt) => (ich.x < -0.7 ? onVTail : onVCockpit)(s, dt);
   const onI = face(ich, { side: 0.25, dist: 2.7 });
   /** A caption of ICH looking back: ICH turns to the camera for it, like an aside. */
@@ -757,7 +759,7 @@ async function investigate(c: Ctx): Promise<void> {
         note('findings', 'tank');
       }) },
     { id: 'bag', label: 'Reisetasche', at: at('bag14', 0.25), standX: -0.92, face: 140,
-      use: () => examine('examineLow', insert(at('bag14', 0.15), { dx: 0.1, rise: 1.0, dist: 2.4 }), async () => {
+      use: () => examine('examineLow', insert(at('bag14', 0.15), { dx: 0.45, rise: 1.0, dist: 2.4, fov: 20 }), async () => {
         await g.say(L.find.bagA, { anim: null });
         await g.say(L.find.bagV, { mood: 'suspicious' });
         vtgm.express('deadpan');
@@ -765,15 +767,15 @@ async function investigate(c: Ctx): Promise<void> {
         note('findings', 'bag');
       }) },
     { id: 'coffee', label: 'Kaffee', at: at('coffee14', 0.05), standX: -0.94, face: 135,
-      use: () => examine('examineLow', insert(at('coffee14'), { dx: 0.35, rise: 0.8, dist: 2.4 }), async () => {
+      use: () => examine('examineLow', insert(at('coffee14'), { dx: 0.6, rise: 0.8, dist: 2.4, fov: 16 }), async () => {
         await g.say(L.odd.coffeeA, { anim: null });
         await g.say(L.odd.coffeeB, { anim: null });
         await g.say(L.odd.coffeeV, { mood: 'attentive' });
         vtgm.express('deadpan');
         note('oddities', 'coffee');
       }) },
-    { id: 'window', label: 'Fenster', at: at('window13'), standX: -1.4, face: 172,
-      use: () => examine('examineHigh', insert(at('window13'), { dx: -1.2, rise: 0.9, dist: 3.3, fov: 19 }), async () => {
+    { id: 'window', label: 'Fenster', at: at('window13'), standX: X.invMax, face: -160,
+      use: () => examine('examineHigh', insert(at('window13'), { dx: -0.3, rise: 0.35, dist: 3.3, fov: 14 }), async () => {
         await g.say(L.odd.windowA, { anim: null });
         await g.say(L.odd.windowB, { anim: null });
         note('oddities', 'window');

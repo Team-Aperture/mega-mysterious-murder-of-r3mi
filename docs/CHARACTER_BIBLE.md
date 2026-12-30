@@ -11,8 +11,8 @@ The cast's shape and colour language is designed as one system:
 | --- | --- | --- | --- | --- |
 | **V-TGM** | sphere | red | 1.2 m | the one who notices |
 | **ICH** | cone under a hood | amber | 1.7 m (with the hat) | the one who asks |
-| **R-3MI** | tall vertical line, egg on top | green | 2.2 m | the one it happens to |
-| **T-R0LL1** | box on wheels | pale blue | 1.05 m | the one with the form |
+| **R-3MI** | tall vertical line, egg on top | green | 2.1 m (2.3 m with the hose loops) | the one it happens to |
+| **T-R0LL1** | box on wheels | pale blue | 0.95 m (1.2 m with the display) | the one with the form |
 
 Red, amber, green: the three friends standing in a row are a traffic light. Nobody in the game ever
 mentions it.

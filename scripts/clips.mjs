@@ -1,8 +1,12 @@
-// Temporary: steps one actor through a list of clips and prints the fastest joint turns per step.
-// node scripts/_clip.mjs r3mi "sitTin:0.6,tablet:2.2:0.25,sitTin:0.8:0.3" [seat]
-import { chromium } from 'playwright';
+// Steps one character through a list of clips (with their cross-fades) and prints, per clip, the
+// fastest turn of each limb in one simulated step and the top speed of the hand or foot.
+// Anything above about 15 degrees a step deserves a look; an IK flip shows as 40 and more.
+//   node scripts/clips.mjs r3mi "sitTin:0.6,tabletUp:1.33:0.25,tablet:2:0.06" 1
+//   arguments: character, "clip:seconds[:fade],…", 1 = seated
+// Needs the dev server (npm run dev). CHROME_PATH: a Chromium to use.
+import { chromium } from '@playwright/test';
 const [, , who = 'r3mi', seq = 'idle:1', seat = '1'] = process.argv;
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 400, height: 300 } });
 p.on('pageerror', (e) => console.log('ERR', e.message));
 await p.goto(`http://localhost:5173/?dev=model&c=${who}&q=low&t=0${seat === '1' ? '&seat=1' : ''}`);

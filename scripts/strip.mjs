@@ -1,7 +1,11 @@
-// Temporary: a filmstrip of one actor playing a list of clips, seen in the model viewer.
-import { chromium } from 'playwright';
+// A filmstrip: one character playing a list of clips, one picture every few steps.
+//   node scripts/strip.mjs r3mi "sitTin:0.4,tabletUp:1.33:0.25" out-dir [turn] [seated 0|1] [every n steps] [extra query]
+// Needs the dev server (npm run dev). CHROME_PATH: a Chromium to use.
+import { mkdirSync } from 'node:fs';
+import { chromium } from '@playwright/test';
 const [, , who, seq, out, turn = '-25', seat = '1', every = '6', extra = ''] = process.argv;
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 300, height: 380 } });
 p.on('pageerror', (e) => console.log('ERR', e.message));
 await p.goto(`http://localhost:5173/?dev=model&c=${who}&q=mid&t=0&turn=${turn}&dof=0&fov=24&bg=light&dist=4.2&ty=1.05${seat === '1' ? '&seat=1' : ''}${extra}`);

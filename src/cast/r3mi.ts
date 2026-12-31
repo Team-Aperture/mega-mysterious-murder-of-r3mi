@@ -374,6 +374,15 @@ const SIT_SIDE = {
   ...armGoal('L', [0.19, 0.69, 0.4], 0), 'handL.rx': -8, 'fingersL.rx': -24,
   ...armGoal('R', [-0.19, 0.69, 0.33], 0), 'handR.rx': -8, 'fingersR.rx': -22,
 };
+/** Seated sideways with the tin held up in the right hand, the label toward the aisle. */
+const HOLD_TIN = { ...SIT_SIDE, 'chest.ry': 8, ...armGoal('R', TIN), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22 };
+/** The way of the left hand from the tin to the tank (chest space): over the tin, low across the lap, out past the side, up, over the shoulder, above the cap. */
+const PICK: [number, number, number] = [TIN[0] + 0.03, TIN[1] + 0.06, TIN[2] - 0.02];
+const LOW: [number, number, number] = [0.22, -0.06, 0.26];
+const OUT: [number, number, number] = [0.52, 0.1, 0.12];
+const SIDE: [number, number, number] = [0.56, 0.52, 0.02];
+const OVER: [number, number, number] = [0.22, 0.84, -0.1];
+const DROP: [number, number, number] = [CAP[0] + 0.02, CAP[1] + 0.05, CAP[2] + 0.02];
 // asleep: slumped against the backrest, head tipped onto it, everything slack
 const SLEEP = {
   ...SIT_SIDE, 'pelvis.z': 0.02, 'chest.rx': 9, 'chest.rz': -13, 'chest.ry': 6, 'neck.rx': 8, 'neck.rz': -8, 'head.rx': 16, 'head.rz': -18, 'head.ry': 10,
@@ -460,13 +469,35 @@ const CLIPS: ClipDef[] = [
     [2, { ...SIT_SIDE, 'chest.ry': 23, 'chest.rz': -8.5, ...armGoal('R', [TIN[0], TIN[1] + 0.012, TIN[2]]), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22 }, 'sineInOut'],
     [4, { ...SIT_SIDE, 'chest.ry': 22, 'chest.rz': -8, ...armGoal('R', TIN), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22 }],
   ], { loop: true }),
-  // one tablet: the left hand takes it from the tin and drops it into the tank over his shoulder
-  blocked('tablet', 0.62, [
-    [0, { ...SIT_SIDE, 'chest.ry': 8, ...armGoal('R', TIN), 'handR.rx': 80, 'handR.ry': 180, 'fingersR.rx': -22, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }, 'sineInOut'],
-    [0.3, { 'chest.ry': 4, ...armGoal('L', [CAP[0] + 0.02, CAP[1] + 0.05, CAP[2] + 0.02]), 'fingersL.rx': -60, 'head.ry': 14 }, 'in'],
-    [0.4, { ...armGoal('L', CAP), 'fingersL.rx': -10, 'head.ry': 14 }, 'sineInOut'],
-    [0.62, { 'chest.ry': 8, ...armGoal('L', [TIN[0] + 0.03, TIN[1] + 0.05, TIN[2] - 0.02]), 'fingersL.rx': -60, 'head.ry': 0 }],
-  ], { loop: true, events: [{ t: 0.41, name: 'tank.drop' }, { t: 0.41, name: 'plop' }] }),
+  // The tablets. His left hand takes them from the tin and carries them to the filler cap behind
+  // his shoulder in one arc (`tabletUp`), drops them in one at a time (`tablet`, a loop: one tablet
+  // a round) and comes back the way it went (`tabletDown`).
+  // The way matters. The elbow bends backward, so a hand that passes straight in front of its own
+  // shoulder leaves the elbow no side to be on, and it flips; and a straight line from the tin to
+  // the cap would go through his neck. So the hand swings low across his lap, out past his side
+  // and up over the shoulder, at an even speed.
+  blocked('tabletUp', 1.33, [
+    [0, { ...HOLD_TIN, ...armGoal('L', PICK), 'handL.rx': -30, 'fingersL.rx': -20, 'head.ry': -8, 'head.rx': 10 }, 'sineInOut'],
+    [0.2, { ...armGoal('L', [PICK[0], PICK[1] - 0.025, PICK[2]]), 'fingersL.rx': -62, 'head.rx': 12 }, 'quadIn'],
+    [0.58, { ...armGoal('L', LOW), 'handL.rx': -20, 'head.ry': -2, 'head.rx': 8 }, 'linear'],
+    [0.73, { ...armGoal('L', OUT), 'handL.rx': -10, 'chest.ry': 6, 'head.ry': 4, 'head.rx': 4 }, 'linear'],
+    [0.9, { ...armGoal('L', SIDE), 'handL.rx': 10, 'chest.ry': 4, 'head.ry': 9, 'head.rx': 2 }, 'linear'],
+    [1.09, { ...armGoal('L', OVER), 'handL.rx': 26, 'chest.ry': 3, 'head.ry': 12, 'head.rx': 0 }, 'quadOut'],
+    [1.33, { ...armGoal('L', DROP), 'handL.rx': 40, 'chest.ry': 2, 'head.ry': 14, 'fingersL.rx': -62 }],
+  ]),
+  blocked('tablet', 0.5, [
+    [0, { ...HOLD_TIN, 'chest.ry': 2, ...armGoal('L', DROP), 'handL.rx': 40, 'fingersL.rx': -62, 'head.ry': 14, 'head.rx': 0 }, 'sineInOut'],
+    [0.15, { ...armGoal('L', [DROP[0], DROP[1] - 0.035, DROP[2]]), 'fingersL.rx': -12, 'head.rx': 5 }, 'sineInOut'],
+    [0.32, { ...armGoal('L', DROP), 'fingersL.rx': -62, 'head.rx': 0 }, 'sineInOut'],
+    [0.5, { ...armGoal('L', DROP), 'fingersL.rx': -62, 'head.rx': 0 }],
+  ], { loop: true, events: [{ t: 0.16, name: 'tank.drop' }, { t: 0.16, name: 'plop' }] }),
+  blocked('tabletDown', 1.05, [
+    [0, { ...HOLD_TIN, 'chest.ry': 2, ...armGoal('L', DROP), 'handL.rx': 40, 'fingersL.rx': -30, 'head.ry': 14, 'head.rx': 0 }, 'quadIn'],
+    [0.24, { ...armGoal('L', OVER), 'handL.rx': 26, 'chest.ry': 3, 'head.ry': 10 }, 'linear'],
+    [0.43, { ...armGoal('L', SIDE), 'handL.rx': 10, 'chest.ry': 5, 'head.ry': 6 }, 'linear'],
+    [0.6, { ...armGoal('L', OUT), 'handL.rx': -4, 'chest.ry': 8, 'head.ry': 3 }, 'quadOut'],
+    [1.05, { 'chest.ry': 22, 'chest.rz': -8, ...armGoal('L', [0.19, 0.69, 0.4], 0), 'handL.rx': -8, 'fingersL.rx': -24, 'head.ry': 0 }],
+  ]),
   // the lights go out one after the other, and he sinks against the backrest
   blocked('powerDown', 5.4, [
     [0, { ...SIT_SIDE, '@eye.dim': 1, '@led.chest': 1, '@led.shoulder': 1, '@led.elbow': 1, '@led.fluidHose': 1 }, 'sineInOut'],

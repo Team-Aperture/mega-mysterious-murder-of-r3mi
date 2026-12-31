@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { splitArmGoals } from '../rig/clip';
 import { Actor } from '../cast/actor';
 import { CAST } from '../cast/index';
 import { PITCH, SEAT } from '../set/layout';
@@ -77,7 +78,7 @@ export async function startViewer(host: HTMLElement, params: URLSearchParams): P
     if (look) a.look = new THREE.Vector3(look[0], look[1], look[2]);
     if (extra.length) {
       // a one-key additive clip made from the URL
-      a.anim.add({ name: '__url', duration: 1, loop: true, tracks: Object.fromEntries(extra.map(([k, v]) => [k, [{ t: 0, v: Number(v) }]])) });
+      a.anim.add(splitArmGoals({ name: '__url', duration: 1, loop: true, tracks: Object.fromEntries(extra.map(([k, v]) => [k, [{ t: 0, v: Number(v) }]])) }));
       void a.play('__url', { layer: 'url', additive: true, fade: 0 });
     }
     if (walk) void a.walkTo(a.x + Math.sin(a.heading) * 1000, { z: a.z + Math.cos(a.heading) * 1000, speed: walk });

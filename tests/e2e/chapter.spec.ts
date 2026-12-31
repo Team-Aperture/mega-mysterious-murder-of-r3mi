@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { installMotionProbe, type MotionHit } from '../../scripts/motion-probe.mjs';
 import { openGame, state, until, use, watchErrors } from './helpers';
 
 /**
@@ -48,8 +49,16 @@ async function play(page: import('@playwright/test').Page, skip: boolean, pick: 
 test('the chapter, every line watched', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);
+  // every simulated step of every character is measured on the way: no joint may jump
+  await page.evaluate(installMotionProbe);
   await play(page, false, 1);
   expect(errors).toEqual([]);
+  const motion = await page.evaluate(() => (window as unknown as { __motion: { steps: number; hits: MotionHit[] } }).__motion);
+  expect(motion.steps).toBeGreaterThan(20_000);
+  // A quick gesture turns a limb by 20 to 30 degrees in a step. An elbow that flips, or a hand
+  // whose goal changes its frame of reference in the middle of a fade, turns it by 60 to 150.
+  const worst = motion.hits.filter((h) => h.what !== 'body turn').sort((p, q) => q.deg - p.deg).slice(0, 5);
+  expect(worst.filter((h) => h.deg > 45), `joints that jumped: ${JSON.stringify(worst)}`).toEqual([]);
 });
 
 test('the chapter, every scene skipped', async ({ page }) => {

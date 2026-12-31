@@ -5,9 +5,9 @@ import type { Rig } from './rig';
  * Analytic two-bone IK (shoulder–elbow–wrist, hip–knee–ankle).
  *
  * `solve` puts the end bone's origin on a target given in the space of the upper bone's
- * PARENT, bending toward `pole`. With a weight below 1 the target is blended from wherever
- * forward kinematics had put the end, so clips can fade a hand onto a contact point and off
- * again without a pop.
+ * PARENT, bending toward `pole`. With a weight below 1 the bones are turned only part of the way
+ * from where forward kinematics had put them, so clips can fade a hand onto a contact point and
+ * off again without a pop.
  */
 export interface LimbDef {
   name: string;
@@ -31,7 +31,8 @@ const M2 = new THREE.Matrix4();
 const QR = new THREE.Quaternion();
 const QI = new THREE.Quaternion();
 const FK_ELBOW = new THREE.Vector3();
-const FK_END = new THREE.Vector3();
+const Q_UP = new THREE.Quaternion();
+const Q_LO = new THREE.Quaternion();
 
 export class Limb {
   readonly upper: THREE.Object3D;
@@ -87,27 +88,21 @@ export class Limb {
 
   /**
    * @param target end position in the space of the upper bone's parent
-   * @param weight 0 leaves the FK pose alone, 1 reaches the target exactly
+   * @param weight 0 leaves the pose alone, 1 reaches the target exactly
    * @param pole optional bend direction for this solve (parent space)
+   *
+   * With a weight in between, the limb is solved completely and each bone is then turned only that
+   * part of the way from where it was. Blending rotations (rather than the target and the bend
+   * direction) means a fade never passes through a pose where the elbow has nowhere to point, so
+   * it cannot flip half-way.
    */
   solve(target: THREE.Vector3, weight = 1, pole?: THREE.Vector3): void {
     if (weight <= 0) return;
     const origin = this.upper.position;
     P.copy(pole ?? this.pole);
     T.copy(target);
-    if (weight < 1) {
-      this.endInParent(FK_END);
-      T.lerpVectors(FK_END, target, weight);
-      // bend direction of the FK pose: where its elbow sits relative to the shoulder-to-end line
-      V.copy(FK_END).sub(origin);
-      const len = V.length();
-      if (len > 1e-5) {
-        V.multiplyScalar(1 / len);
-        C.copy(FK_ELBOW).sub(origin);
-        C.addScaledVector(V, -C.dot(V));
-        if (C.lengthSq() > 1e-6) P.lerp(C.normalize(), 1 - weight);
-      }
-    }
+    const partial = weight < 1;
+    if (partial) { Q_UP.copy(this.upper.quaternion); Q_LO.copy(this.lower.quaternion); }
     T.sub(origin);
     let d = T.length();
     if (d < 1e-5) { T.set(0, -1e-5, 0); d = 1e-5; }
@@ -137,5 +132,9 @@ export class Limb {
     V.applyQuaternion(QI);
     QR.setFromUnitVectors(this.l0, V);
     this.lower.quaternion.copy(QR).multiply(this.restLower);
+    if (partial) {
+      this.upper.quaternion.copy(Q_UP.slerp(this.upper.quaternion, weight));
+      this.lower.quaternion.copy(Q_LO.slerp(this.lower.quaternion, weight));
+    }
   }
 }

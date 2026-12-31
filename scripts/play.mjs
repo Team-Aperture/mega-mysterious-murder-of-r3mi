@@ -1,16 +1,21 @@
 // Plays Kapitel 0 by itself in headless Chromium and saves pictures of chosen moments.
 // Usage: node scripts/play.mjs <out-dir> [width] [height]
 // Env: BASE (default http://localhost:5173/), CHROME_PATH, QUERY (default "q=high&speed=2"),
-//      ALL=1 (a picture of every line, for reviewing the staging), PHASE (start at a phase).
+//      ALL=1 (a picture of every line, for reviewing the staging), PHASE (start at a phase),
+//      MOTION=1 (measure every simulated frame and report where a joint jumps), NOSHOTS=1.
 // The pictures in docs/screenshots are made with it:  node scripts/play.mjs docs/screenshots
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { installMotionProbe } from './motion-probe.mjs';
 
 const [, , out = 'shots', w = '1280', h = '720'] = process.argv;
 const base = process.env.BASE ?? 'http://localhost:5173/';
 const query = process.env.QUERY ?? 'q=high&speed=2';
 const all = !!process.env.ALL;
+const motion = !!process.env.MOTION;
+const noShots = !!process.env.NOSHOTS;
 mkdirSync(out, { recursive: true });
+
 
 /** Moments worth a picture: the start of a line (as shown on screen) -> file name. */
 const MOMENTS = [
@@ -47,7 +52,7 @@ const problems = [];
 page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
 page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
 
-const shot = async (name) => { await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 86 }); console.log(`  ${name}.jpg`); };
+const shot = async (name) => { if (noShots) return; await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 86 }); console.log(`  ${name}.jpg`); };
 const state = () => page.evaluate(() => {
   const g = window.__game;
   return {
@@ -66,8 +71,9 @@ if (!process.env.PHASE) {
   await page.locator('.title .menu .btn').first().waitFor({ timeout: 180000 });
   await settle(2500);
   await shot('01-title');
+  if (motion) await page.evaluate(installMotionProbe);
   await page.locator('.title .menu .btn').first().click();
-}
+} else if (motion) await page.evaluate(installMotionProbe);
 
 let last = '', n = 0;
 const used = new Set();
@@ -115,5 +121,19 @@ await use('V-TGM');
 await until((s) => s.phase === 'done' && s.overlay);
 await settle(600);
 await shot('27-end');
+if (motion) {
+  const probe = await page.evaluate(() => window.__motion);
+  // one line per place: the same pop on consecutive steps, or on every loop of a clip, counts once
+  const groups = new Map();
+  for (const h of probe.hits) {
+    const key = `${h.who} ${h.what} | ${h.clip}${h.over ? ' + ' + h.over : ''} | ${h.phase} | ${h.line}`;
+    const e = groups.get(key) ?? { n: 0, max: 0, at: h.at };
+    e.n++;
+    if (h.deg > e.max) { e.max = h.deg; e.at = h.at; }
+    groups.set(key, e);
+  }
+  console.log(`motion: ${probe.steps} actor steps measured, ${probe.hits.length} jumps in ${groups.size} places`);
+  for (const [key, e] of [...groups].sort((a, b) => b[1].max - a[1].max)) console.log(`  ${String(e.max).padStart(3)}° x${String(e.n).padEnd(3)} ${key} (clip time ${e.at})`);
+}
 console.log(problems.length ? `problems:\n${problems.join('\n')}` : 'no errors');
 await browser.close();

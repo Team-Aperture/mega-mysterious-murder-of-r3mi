@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, wrapAngle } from '../engine/math';
 import { Animator, type PlayOpts } from '../rig/animator';
-import type { ClipDef, ClipEvent } from '../rig/clip';
+import { splitArmGoals, type ClipDef, type ClipEvent } from '../rig/clip';
 import { Limb, type LimbDef } from '../rig/ik';
 import { CH, NCH, Rig, type BoneDef } from '../rig/rig';
 import { Rope, SpringBone, type RopeAnchor, type RopeOpts, type SpringBoneOpts } from '../rig/secondary';
@@ -27,6 +27,7 @@ import type { Tank } from './tank';
  *   footL.rx         pitch of the foot, degrees
  *   ik.armL/ik.armR  0 = arm follows the clip (default), 1 = wrist goes to the goal
  *   armL.x/y/z       the goal, in the space chosen by armL.space
+ *                    (stored per space and blended as world positions: see `splitArmGoals`)
  *   armL.space       0 = the actor's ground frame, 1.. = one of the character's `ikSpaces`
  *   tank.sparkle     0..1 (only if keyed; otherwise the tank keeps its own state)
  */
@@ -94,6 +95,10 @@ const Q = new THREE.Quaternion();
 const Q2 = new THREE.Quaternion();
 const E = new THREE.Euler();
 const DEG = Math.PI / 180;
+/** Fastest turn of the head toward what is looked at (radians per second). */
+const LOOK_SPEED = 4.2;
+/** Fastest turn of the whole body on the spot (radians per second): a half turn takes about a third of a second. */
+const TURN_SPEED = 9.5;
 
 interface Walk { x: number; z: number; speed: number; then?: () => void; resolve?: () => void; keepHeading?: boolean }
 
@@ -130,6 +135,10 @@ export class Actor {
   private speed = 0;
   private readonly footRest: Record<string, THREE.Vector3> = {};
   private readonly spaces: THREE.Object3D[] = [];
+  /** Per arm and frame of reference: the names of the weight and of the goal's three coordinates. */
+  private readonly armKeys: Record<string, Array<[string, string, string, string]>> = {};
+  /** Parameters that rest at zero when no clip keys them (foot offsets, eye offsets, a character's own). */
+  private readonly zeroParams: string[];
   private readonly lookBones: Array<[number, number, number]> = [];
   private readonly lookFrom: THREE.Object3D | null;
   private readonly ledNames: string[];
@@ -142,7 +151,7 @@ export class Actor {
     this.root = this.rig.root;
     for (const l of def.limbs) this.limbs.set(l.name, new Limb(this.rig, l));
     this.parts = def.build(this.rig);
-    this.anim = new Animator(this.rig, def.clips);
+    this.anim = new Animator(this.rig, def.clips.map(splitArmGoals));
     this.anim.onEvent = (e: ClipEvent) => {
       // a clip can drop something into the character's own tank
       if (e.name === 'tank.drop') this.parts.tank?.drop();
@@ -155,6 +164,15 @@ export class Actor {
       if (leg) this.footRest[side] = this.rig.restInRoot(leg.def.end);
     }
     for (const s of def.ikSpaces ?? []) this.spaces.push(this.rig.bone(s));
+    const own = /^(power|eye\.dim|tank\.sparkle|ik\.|led\.|arm[LR]\.[xyz]#)/;
+    const seen = new Set<string>();
+    for (const c of this.anim.clips.values()) for (const q of c.params) if (!own.test(q.name)) seen.add(q.name);
+    for (const n of ['footL.x', 'footL.y', 'footL.z', 'footL.rx', 'footR.x', 'footR.y', 'footR.z', 'footR.rx', 'eye.x', 'eye.y']) seen.add(n);
+    this.zeroParams = [...seen];
+    for (const side of ['L', 'R']) {
+      this.armKeys[side] = [];
+      for (let f = 0; f <= this.spaces.length; f++) this.armKeys[side].push([`ik.arm${side}#${f}`, `arm${side}.x#${f}`, `arm${side}.y#${f}`, `arm${side}.z#${f}`]);
+    }
     if (def.look) for (const [b, ys, ps] of def.look.bones) this.lookBones.push([this.rig.boneIndex(b), ys, ps]);
     this.lookFrom = def.look ? this.rig.bone(def.look.from) : null;
     this.ledNames = Object.keys(this.parts.leds ?? {});
@@ -317,7 +335,7 @@ export class Actor {
       }
     }
     if (gait) gait.weight = damp(gait.weight, this.walk ? 1 : 0, this.walk ? 9 : 7, dt);
-    this.heading += wrapAngle(this.headingTarget - this.heading) * (1 - Math.exp(-this.turnRate * dt));
+    this.heading += clamp(wrapAngle(this.headingTarget - this.heading) * (1 - Math.exp(-this.turnRate * dt)), -TURN_SPEED * dt, TURN_SPEED * dt);
 
     // 2. clips
     const pose = this.rig.pose;
@@ -330,6 +348,12 @@ export class Actor {
     prm['ik.legR'] = 1;
     prm['ik.armL'] = 0;
     prm['ik.armR'] = 0;
+    prm['ik.armL.gain'] = 1;
+    prm['ik.armR.gain'] = 1;
+    for (const side of ['L', 'R']) for (const k of this.armKeys[side]) prm[k[0]] = 0;
+    // everything else a clip can key starts from zero, so that it fades in and out with its clip
+    // (a parameter with nothing underneath it would jump to its full value and back)
+    for (const n of this.zeroParams) prm[n] = 0;
     for (const n of this.ledNames) prm[`led.${n}`] = 1;
     this.anim.evaluate(pose);
 
@@ -346,12 +370,21 @@ export class Actor {
         // into the actor's ground frame
         const c = Math.cos(-this.heading), s = Math.sin(-this.heading);
         const lx = W.x * c + W.z * s, lz = -W.x * s + W.z * c;
-        yaw = clamp(Math.atan2(lx, lz), -look.maxYaw * DEG, look.maxYaw * DEG);
-        pitch = clamp(-Math.atan2(W.y, Math.hypot(lx, lz)), -look.maxPitch * DEG, look.maxPitch * DEG);
+        // Something behind the back is not looked at over the shoulder with the neck at its stop:
+        // past the limit the turn eases off and is zero straight behind, so the head never has to
+        // swing from one stop to the other when the target crosses there.
+        const raw = Math.atan2(lx, lz);
+        const max = look.maxYaw * DEG;
+        const over = Math.abs(raw) - max;
+        const ease = over <= 0 ? 1 : Math.max(0, 1 - over / Math.max(0.01, Math.PI - max));
+        yaw = clamp(raw, -max, max) * ease;
+        pitch = clamp(-Math.atan2(W.y, Math.hypot(lx, lz)), -look.maxPitch * DEG, look.maxPitch * DEG) * ease;
       }
       const py = this.lookYaw, pp = this.lookPitch;
-      this.lookYaw = damp(py, yaw, 6.5, dt);
-      this.lookPitch = damp(pp, pitch, 6.5, dt);
+      // eased, and never faster than a quick turn of the head
+      const top = LOOK_SPEED * dt;
+      this.lookYaw = py + clamp(damp(py, yaw, 6.5, dt) - py, -top, top);
+      this.lookPitch = pp + clamp(damp(pp, pitch, 6.5, dt) - pp, -top, top);
       for (const [b, ys, ps] of this.lookBones) {
         pose.v[b * NCH + CH.ry] += this.lookYaw * ys;
         pose.v[b * NCH + CH.rx] += this.lookPitch * ps;
@@ -436,23 +469,36 @@ export class Actor {
     const arm = this.limbs.get(`arm${side}`);
     if (!arm) return;
     const parent = arm.upper.parent!;
+    // 1. what the clips ask for: every frame of reference's goal as a world point, blended by weight
+    let total = 0;
+    W.set(0, 0, 0);
+    const keys = this.armKeys[side];
+    for (let f = 0; f < keys.length; f++) {
+      const k = keys[f];
+      const w = prm[k[0]];
+      if (!(w > 0.0005)) continue;
+      V.set(prm[k[1]] ?? 0, prm[k[2]] ?? 0, prm[k[3]] ?? 0);
+      V.applyMatrix4((f === 0 ? this.root : this.spaces[f - 1]).matrixWorld);
+      W.addScaledVector(V, w);
+      total += w;
+    }
+    const held = clamp(total) * clamp(prm[`ik.arm${side}.gain`] ?? 1);
+    // what the arm is held by, for whoever needs to know (a hand that rests on something does not swing)
+    prm[`ik.arm${side}`] = held;
+    if (held > 0.0005) {
+      W.multiplyScalar(1 / total);
+      parent.worldToLocal(W);
+      arm.solve(W, held);
+      arm.upper.updateMatrixWorld(true);
+    }
+    // 2. what the story asks for, on top of that
     const live = this.reach[`arm${side}`];
     if (live && live.weight > 0.001) {
       V.copy(live.point);
       parent.worldToLocal(V);
-      arm.solve(V, live.weight);
+      arm.solve(V, clamp(live.weight));
       arm.upper.updateMatrixWorld(true);
-      return;
     }
-    const w = prm[`ik.arm${side}`];
-    if (w <= 0.001) return;
-    V.set(prm[`arm${side}.x`] ?? 0, prm[`arm${side}.y`] ?? 0, prm[`arm${side}.z`] ?? 0);
-    const sp = Math.round(prm[`arm${side}.space`] ?? 0);
-    const frame = sp > 0 && sp <= this.spaces.length ? this.spaces[sp - 1] : this.root;
-    V.applyMatrix4(frame.matrixWorld);
-    parent.worldToLocal(V);
-    arm.solve(V, clamp(w));
-    arm.upper.updateMatrixWorld(true);
   }
 }
 

@@ -225,7 +225,7 @@ async function meet(c: Ctx): Promise<void> {
     g.cam.move(group([vtgm, r3mi], { pad: 1.6, fov: 27 }), 0.9);
     lookAt(vtgm, null);
     await g.walk(vtgm, PLACES.vtgm.x + 0.02, { speed: 0.7, face: -90 });
-    act(vtgm, 'hop', { fade: 0.08 });
+    act(vtgm, 'hop', { fade: 0.13 });
     g.audio.sfx('servo', { gain: 0.6 });
     await g.wait(0.2);
     await g.tween(vtgm, { z: PLACES.vtgm.z, x: PLACES.vtgm.x }, 0.35, 'sineInOut');
@@ -333,7 +333,7 @@ async function secret(c: Ctx): Promise<void> {
     // she hops down and goes off toward the front
     g.cam.move(trio, 0.7);
     lookAt(vtgm, null);
-    act(vtgm, 'hop', { fade: 0.08 });
+    act(vtgm, 'hop', { fade: 0.13 });
     await g.wait(0.2);
     await g.tween(vtgm, { z: AISLE.z }, 0.5);
     vtgm.idle(0.15);
@@ -374,16 +374,17 @@ async function secret(c: Ctx): Promise<void> {
       plops++;
       if (!g.skipping) { g.audio.sfx('plop', { gain: 0.8 }); if (plops === 1) g.audio.sfx('fizz', { gain: 0.6 }); }
       if (tank) tank.sparkleTarget = Math.min(1, plops / 8);
-      if (plops >= 8) act(r3mi, 'sitTin', { fade: 0.3 });
+      // the eighth is in: the hand comes back the way it went
+      if (plops === 8) act(r3mi, 'tabletDown', { fade: 0.08, onEnd: () => act(r3mi, 'sitTin', { fade: 0.2 }) });
     };
     g.cam.move(fixedOnTank(r3mi), 0.9);
-    act(r3mi, 'tablet', { fade: 0.25 });
+    // up to the filler cap in one arc, then one tablet a round
+    act(r3mi, 'tabletUp', { fade: 0.25, onEnd: () => act(r3mi, 'tablet', { fade: 0.06 }) });
     await g.say(L.secret.counting, { anim: null, hold: 0.4 });
     if (g.skipping) plops = 8; else await g.until(() => plops >= 8 || g.skipping);
     r3mi.onEvent = prev;
     if (tank) tank.sparkleTarget = 1;
-    act(r3mi, 'sitTin', { fade: 0.3 });
-    await g.wait(0.5);
+    if (g.skipping) act(r3mi, 'sitTin', { fade: 0 }); else await g.wait(1.3);
     // the tin changes hands
     r3mi.express('neutral');
     lookAt(r3mi, ich);
@@ -433,7 +434,7 @@ async function secret(c: Ctx): Promise<void> {
     lookAt(vtgm, null);
     g.cam.move(trio, 0.8);
     await g.walk(vtgm, PLACES.vtgm.x + 0.02, { speed: 0.7, face: -90 });
-    act(vtgm, 'hop', { fade: 0.08 });
+    act(vtgm, 'hop', { fade: 0.13 });
     await g.wait(0.2);
     await g.tween(vtgm, { z: PLACES.vtgm.z, x: PLACES.vtgm.x }, 0.35);
     act(vtgm, 'sit', { fade: 0.15 });
@@ -507,7 +508,7 @@ async function report(c: Ctx): Promise<void> {
     // she climbs up and looks over the backrest
     g.cam.move(trio, 0.7);
     lookAt(vtgm, null);
-    act(vtgm, 'hop', { fade: 0.08 });
+    act(vtgm, 'hop', { fade: 0.13 });
     vtgm.face(90);
     await g.tween(vtgm, { y: SEAT.panY, x: PLACES.vtgm.x + PEEK_DX }, 0.45, 'sineOut');
     act(vtgm, 'peek', { fade: 0.2 });
@@ -547,11 +548,13 @@ async function report(c: Ctx): Promise<void> {
     void g.tween(vtgm.reach.armL.point, { x: lift.x, y: lift.y, z: lift.z }, 0.7);
     await g.tween(vtgm.reach.armR.point, { x: lift.x, y: lift.y, z: lift.z - 0.08 }, 0.7);
     await g.wait(0.5);
-    r3mi.reach.armR = undefined;
+    // she lets go: the arm falls from where she held it into its swing (no jump back to the knee first)
     act(r3mi, 'armDrop', { layer: 'arm', fade: 0.05, onEnd: () => act(r3mi, 'armHang', { layer: 'arm', fade: 0.1 }) });
+    void g.tween(r3mi.reach.armR, { weight: 0 }, 0.3, 'quadIn');
     void g.tween(vtgm.reach.armL, { weight: 0 }, 0.4);
     void g.tween(vtgm.reach.armR, { weight: 0 }, 0.4);
     await g.wait(0.32);
+    r3mi.reach.armR = undefined;
     g.audio.sfx('klonk', { gain: 0.6 });
     await g.wait(0.9);
     vtgm.reach.armL = undefined;

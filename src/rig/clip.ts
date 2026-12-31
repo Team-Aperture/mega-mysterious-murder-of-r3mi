@@ -27,6 +27,73 @@ export interface ClipDef {
 interface Binding { bone: number; ch: number; keys: Key[]; deg: boolean }
 interface ParamBinding { name: string; keys: Key[] }
 
+/**
+ * Arm goals are authored as one point plus the frame it is given in (`@armL.x/y/z` and
+ * `@armL.space`, weight `@ik.armL`). Blending those numbers between two clips that use different
+ * frames would make the hand jump: half-way, the coordinates are a mixture of two unrelated
+ * systems, and the frame switches from one step to the next.
+ *
+ * So every clip's goal is moved to tracks of its own frame: `armL.x#1`, `armL.y#1`, `armL.z#1`
+ * with the weight `ik.armL#1` (for frame 1). Clips then blend track by track as always, and the
+ * actor turns each frame's goal into a world position and blends those. A clip that only keys the
+ * weight (an overlay that lets an arm go limp) drives `ik.armL.gain`, which scales whatever goal
+ * the layers below have.
+ */
+export function splitArmGoals(def: ClipDef): ClipDef {
+  let tracks: Record<string, Key[]> | null = null;
+  for (const side of ['L', 'R']) {
+    const n = `@arm${side}`;
+    const ik = def.tracks[`@ik.arm${side}`];
+    const space = def.tracks[`${n}.space`];
+    const xyz = ['x', 'y', 'z'].map((c) => def.tracks[`${n}.${c}`]);
+    if (!ik && !space && !xyz.some(Boolean)) continue;
+    tracks ??= { ...def.tracks };
+    delete tracks[`@ik.arm${side}`];
+    delete tracks[`${n}.space`];
+    for (const c of ['x', 'y', 'z']) delete tracks[`${n}.${c}`];
+    if (!xyz.some(Boolean)) {
+      if (ik) tracks[`@ik.arm${side}.gain`] = ik;
+      continue;
+    }
+    const loopLen = def.loop ? def.duration : 0;
+    const at = (keys: Key[] | undefined, t: number, fallback: number): number => (keys?.length ? sample([...keys].sort((p, q) => p.t - q.t), t, loopLen) : fallback);
+    const spaceAt = (t: number): number => {
+      // the frame is a label, not a quantity: take the key at or before t
+      if (!space?.length) return 0;
+      const sorted = [...space].sort((p, q) => p.t - q.t);
+      let v = sorted[0].v;
+      for (const k of sorted) if (k.t <= t + 1e-9) v = k.v;
+      return Math.round(v);
+    };
+    const all = [ik, space, ...xyz].filter((k): k is Key[] => !!k && k.length > 0);
+    const times = [...new Set(all.flatMap((k) => k.map((q) => q.t)))].sort((p, q) => p - q);
+    const easeAt = (t: number): Key['e'] => { for (const k of all) for (const q of k) if (q.t === t && q.e !== undefined) return q.e; return undefined; };
+    const frames = times.map((t) => spaceAt(t));
+    const used = [...new Set(frames)];
+    if (used.length === 1) {
+      // the usual case: one frame for the whole clip, the tracks only change their names
+      const f = used[0];
+      if (ik) tracks[`@ik.arm${side}#${f}`] = ik;
+      ['x', 'y', 'z'].forEach((c, i) => { if (xyz[i]) tracks![`${n}.${c}#${f}`] = xyz[i]!; });
+      continue;
+    }
+    // the goal changes its frame inside the clip: each frame keeps the coordinates of the nearest
+    // key that used it, and the weights cross over between the keys
+    for (const f of used) {
+      const nearest = (i: number): number => {
+        let best = -1;
+        for (let j = 0; j < times.length; j++) if (frames[j] === f && (best < 0 || Math.abs(j - i) < Math.abs(best - i))) best = j;
+        return best;
+      };
+      tracks[`@ik.arm${side}#${f}`] = times.map((t, i) => ({ t, v: frames[i] === f ? at(ik, t, 0) : 0, e: easeAt(t) }));
+      ['x', 'y', 'z'].forEach((c, ci) => {
+        tracks![`${n}.${c}#${f}`] = times.map((t, i) => ({ t, v: at(xyz[ci], times[nearest(i)], 0), e: easeAt(t) }));
+      });
+    }
+  }
+  return tracks ? { ...def, tracks } : def;
+}
+
 /** A clip bound to one rig (track names resolved to indices once). */
 export class BoundClip {
   readonly bones: Binding[] = [];

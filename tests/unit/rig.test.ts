@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Animator } from '../../src/rig/animator';
-import { blocked, mirrorPose, sample } from '../../src/rig/clip';
+import { blocked, mirrorPose, sample, splitArmGoals } from '../../src/rig/clip';
 import { Limb } from '../../src/rig/ik';
 import { Rig, type BoneDef } from '../../src/rig/rig';
 import { Rope, SpringBone } from '../../src/rig/secondary';
@@ -164,6 +164,73 @@ describe('two-bone IK', () => {
     const hand = rig.bone('handL').getWorldPosition(new THREE.Vector3());
     rig.bone('pelvis').worldToLocal(hand);
     expect(hand.distanceTo(target)).toBeLessThan(1e-3);
+  });
+});
+
+describe('fading IK in and out', () => {
+  it('turns the bones part of the way, without flipping the elbow in the middle', () => {
+    const rig = new Rig('t', BONES);
+    const arm = new Limb(rig, { name: 'armL', upper: 'armL', lower: 'foreL', end: 'handL', pole: [0, 0, -1] });
+    const elbow = (): THREE.Vector3 => { rig.root.updateMatrixWorld(true); return rig.bone('foreL').getWorldPosition(new THREE.Vector3()); };
+    // the clip has the elbow pointing forward; the solver bends it backward: opposite sides
+    const pose = (): void => { rig.pose.reset(); rig.pose.set(rig.boneIndex('armL'), 'rx', -1.2); rig.pose.set(rig.boneIndex('foreL'), 'rx', 1.4); rig.apply(); };
+    const target = new THREE.Vector3(0.25, 0.75, 0.3);
+    let prev: THREE.Vector3 | null = null;
+    let longest = 0, total = 0;
+    for (let i = 0; i <= 40; i++) {
+      pose();
+      arm.solve(target, i / 40);
+      const e = elbow();
+      if (prev) { const d = e.distanceTo(prev); longest = Math.max(longest, d); total += d; }
+      prev = e;
+    }
+    // forty even steps: no single one covers more than a small part of the way
+    expect(total).toBeGreaterThan(0.2);
+    expect(longest).toBeLessThan(total * 0.08);
+  });
+});
+
+describe('arm goals in different frames of reference', () => {
+  const onKnee = blocked('onKnee', 1, [[0, { '@ik.armL': 1, '@armL.x': 0.2, '@armL.y': 0.6, '@armL.z': 0.4, '@armL.space': 0 }]], { loop: true });
+  const onChest = blocked('onChest', 1, [[0, { '@ik.armL': 1, '@armL.x': -0.1, '@armL.y': 0.2, '@armL.z': 0.25, '@armL.space': 1 }]], { loop: true });
+
+  it('gives every frame its own tracks, so two clips never mix their coordinates', () => {
+    const a = splitArmGoals(onKnee), b = splitArmGoals(onChest);
+    expect(Object.keys(a.tracks).sort()).toEqual(['@armL.x#0', '@armL.y#0', '@armL.z#0', '@ik.armL#0']);
+    expect(Object.keys(b.tracks).sort()).toEqual(['@armL.x#1', '@armL.y#1', '@armL.z#1', '@ik.armL#1']);
+    const rig = new Rig('t', BONES);
+    const anim = new Animator(rig, [a, b]);
+    void anim.play('onKnee', { fade: 0 });
+    anim.update(0.1);
+    void anim.play('onChest', { fade: 1 });
+    anim.update(0.5);
+    rig.pose.reset();
+    rig.pose.params['ik.armL#0'] = 0;
+    rig.pose.params['ik.armL#1'] = 0;
+    anim.evaluate(rig.pose);
+    const p = rig.pose.params;
+    // half-way: both goals are whole, each with half the weight (the actor blends them in the world)
+    expect(p['ik.armL#0']).toBeCloseTo(0.5, 5);
+    expect(p['ik.armL#1']).toBeCloseTo(0.5, 5);
+    expect([p['armL.x#0'], p['armL.y#0'], p['armL.z#0']]).toEqual([0.2, 0.6, 0.4].map((v) => expect.closeTo(v, 5)));
+    expect([p['armL.x#1'], p['armL.y#1'], p['armL.z#1']]).toEqual([-0.1, 0.2, 0.25].map((v) => expect.closeTo(v, 5)));
+  });
+
+  it('a clip that only keys the weight scales whatever goal lies underneath', () => {
+    const limp = splitArmGoals(blocked('limp', 1, [[0, { '@ik.armR': 1 }, 'linear'], [1, { '@ik.armR': 0 }]]));
+    expect(Object.keys(limp.tracks)).toEqual(['@ik.armR.gain']);
+  });
+
+  it('a goal that changes its frame inside a clip crosses over between the keys', () => {
+    const c = splitArmGoals(blocked('down', 1, [
+      [0, { '@ik.armL': 1, '@armL.x': 0.5, '@armL.y': 0.4, '@armL.z': 0.1, '@armL.space': 1 }, 'linear'],
+      [1, { '@ik.armL': 1, '@armL.x': 0.2, '@armL.y': 0.6, '@armL.z': 0.4, '@armL.space': 0 }],
+    ]));
+    expect(sample(c.tracks['@ik.armL#1'], 0.25)).toBeCloseTo(0.75, 5);
+    expect(sample(c.tracks['@ik.armL#0'], 0.25)).toBeCloseTo(0.25, 5);
+    // each frame keeps its own coordinates the whole time
+    expect(sample(c.tracks['@armL.x#1'], 0.9)).toBeCloseTo(0.5, 5);
+    expect(sample(c.tracks['@armL.x#0'], 0.1)).toBeCloseTo(0.2, 5);
   });
 });
 

@@ -196,7 +196,7 @@ the detective outfit.
 
 ### Who it is
 The cabin crew of Flight 303: an autonomous service trolley. A machine of the airline, not a unit of the
-facility, and nobody's stand-in. The name is a proposal.
+facility, and nobody's stand-in. New in this game, and confirmed by the team.
 
 ### Visual design
 - A narrow airline service trolley, brushed aluminium with rounded corners and rubber bumpers, on four

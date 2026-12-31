@@ -27,8 +27,9 @@ Progress is saved after every scene. Every scene can be skipped.
 
 ## 2. What has been checked, and how
 
-- **Type check and unit tests** (`npm run check`): 44 tests. 25 for this game: the rig and clips,
-  cross-fades, two-bone IK, spring bones and hoses, saved state, and the rules of the script (every line in
+- **Type check and unit tests** (`npm run check`): 48 tests. 29 for this game: the rig and clips,
+  cross-fades, two-bone IK and its fading, arm goals in different frames of reference, spring bones and
+  hoses, saved state, and the rules of the script (every line in
   the screenplay exactly once, V-TGM always bilingual, whole sentences, designations only, nobody says
   where the plane is). 19 belong to the 2D prototype.
 - **End-to-end tests** (`npm run test:e2e`, Playwright, against the production build, headless Chromium
@@ -41,6 +42,9 @@ Progress is saved after every scene. Every scene can be skipped.
 - **By eye**, from pictures taken by the game itself: every character from all sides and in its clips, the
   cabin in its three lighting moods, and at least one frame of every line of the chapter. The staging was
   corrected from those pictures (who stands where, which side the camera is on).
+- **Joints that jump.** The watched play-through measures every simulated step of every character and
+  fails if a limb turns by more than 45 degrees in one step (an elbow that flips, a hand whose goal
+  changes its frame of reference). At the moment the largest is 32, in V-TGM's hop.
 - **Size of a frame** during the investigation, measured: about 360 draw calls and 270,000 triangles on
   the low tier (no shadows), about 630 draw calls and 480,000 triangles on the other two.
 
@@ -50,12 +54,12 @@ Progress is saved after every scene. Every scene can be skipped.
   real phone, no Safari, no Firefox. The frame rate on real phones is unknown; the quality tiers and the
   automatic step-down exist for that, but nobody has measured them on hardware.
 - **Sound by ear.** The synthesiser's output has not been listened to in this build.
-- **Motion in motion.** The animation was judged from still frames and measurements, not from watching it
-  play at speed.
+- **Motion by eye.** Nobody has watched the animation play at speed in this environment; it was judged
+  from still frames and filmstrips. What is measured instead: every simulated step of the chapter is
+  checked for joints that jump (see above). The first player to watch it found arms that jumped; the
+  measurement then found 75 such places, and their causes are fixed.
 - **Reading time.** Nobody has timed a real play-through. The automated one clicks through the chapter in
   about four minutes; with reading, expect ten to fifteen.
-- **The published page.** The deployment workflow is in the repository, but its first run had not finished
-  when this was written (see section 6).
 
 ## 3. Honest notes on the look
 
@@ -68,29 +72,35 @@ Progress is saved after every scene. Every scene can be skipped.
   her wear marks are faint at game distance, and her sphere is wider than an airline seat, so it overlaps
   the armrests when she sits.
 - **ICH** had no reference art beyond the sprite code in KA-III. The 3D figure is an interpretation of that
-  description (hood, ochre coat, strap with lamp, pack). The lower coat is ten rigid panels, so its creases
-  are straight and it looks boxy when ICH crouches or sits. The team should say whether the figure is right.
-- **T-R0LL1** is new and has no reference.
+  description (hood, ochre coat, strap with lamp, pack), and the team has confirmed it. The lower coat is
+  ten rigid panels, so its creases are straight and it looks boxy when ICH crouches or sits.
+- **T-R0LL1** is new and has no reference; the team has confirmed it.
 - **Animation** is functional and timed for comedy, but stiff compared with hand animation, and some
   contact is approximate (hands near things rather than gripping them; V-TGM's palm covers only part of
   her eye when she hides it).
 - **Rain on the windows** is easy to see in close shots and subtle from the normal camera distance.
 
-## 4. Decisions for the team
+## 4. Decisions
 
-1. **The logo's grammar.** The logo reads „Der außerordentlicher rätselhafter Todesfall". With „Der" the
-   adjectives end in -e: „Der außerordentliche rätselhafte Todesfall" (or „Ein außerordentlicher
-   rätselhafter Todesfall"). The game uses the logo as supplied and writes the title correctly everywhere
-   else. The smallest fix in the image is to remove the last R of each of the two words.
-2. **ICH.** Is the hooded figure from KA-III, with the too-small detective hat on top, what you meant by
-   "the person ICH"? The detective robot of the first prototype is retired (still in `classic/`).
-3. **T-R0LL1.** A new character, the service trolley that is the cabin crew. Keep, rename or replace?
-4. **The story.** [STORY.md](STORY.md) extends "he took sleeping tablets, V-TGM does not know, the plane never
-   leaves" with a promise, an empty tin in ICH's pocket and a reason why the plane stays. Chapters 1 to 4
-   are a proposal.
-5. **The guests.** Needed for Chapter 1: the list of passengers, each real person's permission, a picture
+**Decided by the team:**
+
+- **ICH** is the person from KA-III: the hooded figure in the ochre coat.
+- **T-R0LL1** stays.
+- **The story** stands, and **the plane's secret stays a secret**: the game never says that Flight 303 has
+  not left. The player has to work it out, and that leads to a secret ending. See "The secret stays a
+  secret" in [STORY.md](STORY.md); how exactly the ending is unlocked is a proposal there.
+- **The logo** now reads „Der außerordentliche rätselhafte Todesfall" (the team supplied the corrected
+  artwork).
+
+**Still open:**
+
+1. **The guests.** Needed for Chapter 1: the list of passengers, each real person's permission, a picture
    or drawing and colours, a few lines on personality.
-6. **The 2D prototype.** It stays in `classic/` until the team says it can go.
+2. **The secret ending's lock.** Is finding every *Ungereimtheit* enough, or does the player have to draw
+   the conclusion themselves? STORY.md proposes the second.
+3. **Spoilers in a public repository.** STORY.md and the script are marked team-only, but anybody who
+   opens the repository can read them.
+4. **The 2D prototype.** It stays in `classic/` until the team says it can go.
 
 ## 5. Known limits
 
@@ -105,14 +115,8 @@ Progress is saved after every scene. Every scene can be skipped.
 
 ## 6. Publishing (GitHub Pages)
 
-`.github/workflows/deploy.yml` builds the game on every push to `main` (type check, unit tests, build) and
-publishes `dist/` to GitHub Pages. Two things are open:
-
-- **One setting, once:** in the repository on GitHub, *Settings → Pages → Build and deployment → Source*
-  must be **GitHub Actions**. While it says "Deploy from a branch", GitHub publishes the source files
-  instead of the built game, and the page stays blank.
-- **The first run.** When this was written, GitHub reported delays in starting Actions runs, and the
-  workflow's runs were still waiting in the queue. Nobody has yet seen it finish.
-
-The address will be <https://team-aperture.github.io/mega-mysterious-murder-of-r3mi/>, with the 2D
-prototype at `…/classic/`.
+The game is published at <https://team-aperture.github.io/mega-mysterious-murder-of-r3mi/>, with the 2D
+prototype at `…/classic/`. `.github/workflows/deploy.yml` builds it on every push to `main` (type check,
+unit tests, build) and publishes `dist/`. The repository's Pages source is set to "GitHub Actions".
+After the first deployment the published page was loaded at desktop and phone size: the title screen
+appears, a new game starts, and the Figurenlabor and the prototype load, with no failed requests.

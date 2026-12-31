@@ -56,7 +56,7 @@ promise. The mystery left for the player is the third fact.
   present as a sleeper who keeps getting in the way, through his packing list, his luggage, and later his
   travel diary.
 - **V-TGM**: leads the investigation. English with German subtitles, always.
-- **T-R0LL1** *(new, proposal)*: the cabin crew of Flight 303, an autonomous service trolley. Polite,
+- **T-R0LL1** *(new, and here to stay: the team likes it)*: the cabin crew of Flight 303, an autonomous service trolley. Polite,
   literal, has a form for everything. Speaks German. A machine of the airline, not a unit of the facility.
 - **The captain**: a voice on the PA. Never lies, never says "Boden".
 - **The guests**: the other passengers, from Chapter 1 on. To be supplied by the team (list, permission of
@@ -68,7 +68,7 @@ promise. The mystery left for the player is the third fact.
    plane will stay in its *Warteposition*. He means the holding position on the apron. Every passenger
    hears "Warteschleife".
 2. **22:20.** R-3MI takes his eight tablets now, as he does on every flight, so that he is asleep before
-   take-off. The cabin lights are dimmed "so that you can rest", the shades are down, it is raining, the
+   take-off. The cabin lights are dimmed "so that you can rest", most shades are down, it is raining, the
    auxiliary power unit hums. Everybody dozes off waiting, ICH included.
 3. **01:20.** T-R0LL1 cannot get past R-3MI's legs. V-TGM cannot wake him and reports a death. Everybody
    wakes up in a dark, humming cabin three hours after boarding, assumes they slept through the take-off,
@@ -83,10 +83,30 @@ No clouds moving past, no wing in the air, no turbulence, no change in engine pi
 Nobody says that the plane is on the ground, and nobody says that it is flying, except passengers who are
 assuming it.
 
+### The secret stays a secret (decided by the team)
+
+That the plane never leaves is **the one thing the game never says**. It is for the player to work out,
+and working it out is what the secret ending rewards. In practice:
+
+- Nobody in the game states it, hints at it knowingly, or confirms it before the secret ending. The clues
+  are things ICH *sees* and notes without a conclusion; the conclusion is the player's.
+- Nothing outside the game states it either: no store text, no README, no trailer, no screenshot caption.
+  (This file and the script are the exception, which is why they are marked team-only. They are in a
+  public repository; whether that is private enough is the team's call.)
+- A player who never notices gets a complete story with the normal ending and loses nothing.
+
+*Proposal for how the secret ending is unlocked:* finding the clues is not enough by itself. Once ICH has
+noted enough of them, the case file's second page gets one more line, a question without an answer
+(„Was haben all diese Dinge gemeinsam?"), and the player can answer it whenever they think they know:
+by doing the one thing nobody on board has thought of doing, and pushing up the shade in row 14, which
+has been down all night. Too early, ICH sees only rain and looks away again. With the clues in hand, ICH
+knows what to look for. (Three shades are up from the start, and what is outside them is drawn
+truthfully: an attentive player can work it out from the first night scene on. That is intended.)
+
 ### The clue ledger („Ungereimtheiten")
 
 The case file gets a second page on which ICH notes things that do not fit, without knowing why yet.
-Collecting all of them unlocks the secret ending. The clues get more blatant from chapter to chapter,
+They are the evidence for the secret ending (see above). The clues get more blatant from chapter to chapter,
 and the explanations people find for them get more elaborate.
 
 | Chapter | Clue | What ICH notes | Ground truth |
@@ -137,7 +157,7 @@ and it is short, because she has only one question: why he did not tell her.
 
 - **Normal ending.** The doors open and everybody leaves. R-3MI has never been so rested and calls it the
   best flight of his life. The camera stays in the empty cabin.
-- **Secret ending** (all *Ungereimtheiten* found). ICH has one more question: why the coffee did not move
+- **Secret ending** (for the player who has worked it out). ICH has one more question: why the coffee did not move
   once all night. The shade goes up. Gate A3. The vending machine that swallowed R-3MI's coin before boarding
   is standing right there, and the coin is still stuck in the slot. The captain: now that the death has been
   explained, Flight 303 is cleared for take-off. Flight time eight hours. R-3MI looks into his empty tin.

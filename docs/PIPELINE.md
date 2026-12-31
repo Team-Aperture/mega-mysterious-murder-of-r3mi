@@ -69,6 +69,16 @@ Nothing advances outside that step.
 Parameters a clip can key besides bones (`@name`): `power`, `eye.dim`, `led.<name>`, `ik.legL/R`,
 `footL/R.x/y/z/rx`, `ik.armL/R` with `armL/R.x/y/z/space`, `eye.x/y`, `tank.sparkle`.
 
+Two things about arm goals that matter when writing clips:
+
+- A goal is a point plus the frame it is given in (`armL.space`: the ground under the character, or a
+  bone such as the chest). Clips with different frames blend correctly: each frame's goal is kept apart
+  and the hand travels in a straight line in the world from one to the other.
+- The elbow bends toward a fixed direction (the limb's `pole`). A hand that passes close to its own
+  shoulder, or straight along that direction, leaves the elbow no side to be on, and it flips. Lead the
+  hand around: `tabletUp` in `r3mi.ts` is the example. `node scripts/clips.mjs` shows whether a clip
+  does it (a flip is a turn of forty degrees or more in one step).
+
 ## How a scene is made
 
 A scene is an ordinary async function that calls `g.say(line, { shot, mood, to })`, `g.choose(...)`,

@@ -4,8 +4,8 @@
 
 **Team_Aperture** · an unofficial fourth *Kalibrierungsanlage*: a detective comedy in real-time 3D, in the browser.
 
-Flight 303 is boarded and waiting for its take-off clearance. R-3MI is asleep. V-TGM has reported a death.
-And ICH, who knows exactly what happened, has promised not to say.
+On board Flight 303, R-3MI is asleep. V-TGM has reported a death. And ICH, who knows exactly what
+happened, has promised not to say.
 
 This repository contains **Kapitel 0 · Boarding abgeschlossen**: eight scenes, four choices and an
 investigation, about ten to fifteen minutes. All text is German; V-TGM speaks English with German
@@ -24,6 +24,10 @@ subtitles on every line.
 *Pictures taken by the game itself (`node scripts/play.mjs`) on the high quality tier, rendered in software.*
 
 ## Play
+
+**In the browser:** <https://team-aperture.github.io/mega-mysterious-murder-of-r3mi/> (on a phone, hold it in landscape).
+
+Or from this repository:
 
 ```bash
 npm install
@@ -61,6 +65,9 @@ npm run check                # typecheck + unit tests + build
 npm run test:e2e             # Playwright: the whole chapter, watched and skipped, desktop and phone size
 npm run script               # regenerate docs/SCRIPT_KAPITEL0.md from the game's lines
 node scripts/play.mjs shots  # plays the chapter by itself and saves pictures of chosen moments
+MOTION=1 NOSHOTS=1 node scripts/play.mjs out   # the same, measuring every step: lists joints that jump
+node scripts/clips.mjs r3mi "sitTin:0.6,tabletUp:1.33:0.25,tablet:2:0.06" 1   # joint speeds, clip by clip
+node scripts/strip.mjs r3mi "sitTin:0.4,tabletUp:1.33:0.25" out               # a filmstrip of those clips
 node scripts/shot.mjs "?dev=model&c=r3mi&turn=0,-40,-90,180" out.png 1500 800   # one deterministic picture
 ```
 
